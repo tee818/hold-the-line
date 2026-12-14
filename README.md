@@ -12,13 +12,14 @@ Open it at **https://tee818.github.io/hold-the-line/** and add it to your home s
 
 ## What needs one setup step
 
-The callers who answer you, the mentor and the post writer need Claude. A public website can't hold a Claude key safely, so a small Firebase function holds it for you. [SETUP.md](SETUP.md) walks through it in plain steps, with what it costs.
+The callers who answer you, the mentor and the post writer need an AI model. They use your own keys the way Bloodink does (OpenRouter, plus Azure, Featherless or Tinker if you like), typed into **Personas & settings → AI connection** and kept on your phone only. [SETUP.md](SETUP.md) has the steps.
 
 Until that's done, the app tells you the mentor needs setup and everything else keeps working.
 
 ## Files
 
 - `index.html`: the app.
-- `platform.js`: saving on the phone, recording, transcription, backup and the AI connection.
+- `platform.js`: saving on the phone, recording, transcription, backup and the AI connection (Bloodink's providers and models).
 - `sw.js`, `manifest.webmanifest`, icons: what lets it install and open offline.
-- `functions/`: the Firebase function that talks to Claude. No key lives in this repository.
+
+No key lives in this repository.

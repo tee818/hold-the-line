@@ -2,7 +2,7 @@
 // The app was first built inside Claude, which gave it a database, a mic and an AI.
 // This file gives it the same things on its own: your data in this browser (IndexedDB),
 // the browser's own speech recognition for "Speak it", real call recording, backups,
-// and an AI connection that goes through your own small backend (see functions/).
+// and an AI connection that uses your own provider keys, the way Bloodink does.
 (function () {
   'use strict';
 
@@ -64,47 +64,100 @@
   };
 
   // ---------- AI connection ----------
-  const AI_KEY = 'htl_ai';
+  // Works like Bloodink: your own provider keys, typed into Personas & settings,
+  // kept in this browser only (never in the code, never in a backup file).
+  // OpenRouter carries most models; Azure, Featherless and Tinker are optional.
+  const AI_KEY = 'htl_ai2';
+  const OR_MODELS = [["openai/gpt-4o-2024-11-20","GPT-4o (Nov 2024)","OpenAI"],["openai/gpt-4o","GPT-4o","OpenAI"],["openai/gpt-4o-mini","GPT-4o Mini","OpenAI"],["openai/gpt-5.5","GPT-5.5","OpenAI"],["openai/gpt-5.6-sol","GPT-5.6 Sol","OpenAI"],["openai/gpt-5.6-terra","GPT-5.6 Terra","OpenAI"],["openai/gpt-6.3-astra","GPT-6.3 Astra","OpenAI"],["anthropic/claude-opus-5","Claude Opus 5","Anthropic"],["anthropic/claude-opus-4","Claude Opus 4","Anthropic"],["anthropic/claude-sonnet-4.5","Claude Sonnet 4.5","Anthropic"],["anthropic/claude-haiku-4.5","Claude Haiku 4.5","Anthropic"],["deepseek/deepseek-v3.2","DeepSeek V3.2","DeepSeek"],["deepseek/deepseek-r1","DeepSeek R1","DeepSeek"],["deepseek/deepseek-v4-flash","DeepSeek V4 Flash","DeepSeek"],["deepseek/deepseek-v4-pro","DeepSeek V4 Pro","DeepSeek"],["deepseek/deepseek-v4-pro-0813","DeepSeek V4 Pro (Aug)","DeepSeek"],["deepseek/deepseek-chat-v3-0324","DeepSeek V3 0324","DeepSeek"],["deepseek/deepseek-chat-v3.1","DeepSeek V3.1","DeepSeek"],["deepseek/deepseek-v3.1-terminus","DeepSeek V3.1 Terminus","DeepSeek"],["thinkingmachines/inkling","Inkling","Thinking Machines"],["thinkingmachines/inkling-small","Inkling Small","Thinking Machines"],["thinkingmachines/inkling-2-small","Inkling 2 Small","Thinking Machines"],["thinkingmachines/inkling-2-mini","Inkling 2 Mini","Thinking Machines"],["aion-labs/aion-2.0","Aion 2.0","AionLabs"],["aion-labs/aion-3.5","Aion 3.5","AionLabs"],["x-ai/grok-3","Grok 3","xAI"],["x-ai/grok-3-mini","Grok 3 Mini","xAI"],["x-ai/grok-4.7","Grok 4.7","xAI"],["google/gemini-4-argon","Gemini 4 Argon","Google"],["google/gemini-4-carbon","Gemini 4 Carbon","Google"],["google/gemini-3.8-flash","Gemini 3.8 Flash","Google"],["google/gemini-3.1-pro-preview","Gemini 3.1 Pro","Google"],["google/gemini-2.5-flash","Gemini 2.5 Flash","Google"],["google/gemma-3-27b-it","Gemma 3 27B","Google"],["google/gemma-4-31b-it","Gemma 4 31B","Google"],["qwen/qwen4-max","Qwen4 Max","Qwen"],["qwen/qwen3.8-max-0902","Qwen3.8 Max","Qwen"],["qwen/qwen3.8-27b","Qwen3.8 27B","Qwen"],["qwen/qwen3.7-max","Qwen3.7 Max","Qwen"],["qwen/qwen-2.5-72b-instruct","Qwen 2.5 72B","Qwen"],["mistralai/mistral-large-2407","Mistral Large","Mistral"],["moonshotai/kimi-k3.1-pro","Kimi K3.1 Pro","Moonshot"],["moonshotai/kimi-k3","Kimi K3","Moonshot"],["moonshotai/kimi-k2.5","Kimi K2.5","Moonshot"],["z-ai/glm-5.4","GLM 5.4","Z.ai"],["z-ai/glm-5.3","GLM 5.3","Z.ai"],["xiaomi/mimo-v2.6-pro","MiMo V2.6 Pro","Xiaomi"],["meta/muse-spark-1.3","Muse Spark 1.3","Meta"]];
+  const SYSTEM = 'You are the AI inside Hold the Line, a private practice app used by one adult professional phone-line performer to rehearse her own legal adult work. Every person in it is an adult. Follow the app\'s instructions in each request exactly, stay in the voice and format it asks for, and when it asks for JSON, answer with the JSON object only.';
+  const KEY_FIELDS = ['orKey', 'azKey', 'flKey', 'tkKey'];
   const aiCfg = () => { try { return JSON.parse(localStorage.getItem(AI_KEY) || 'null') || {}; } catch (e) { return {}; } };
-  const aiReady = () => { const c = aiCfg(); return !!(c.url && c.key); };
-  function aiSave(url, key) { localStorage.setItem(AI_KEY, JSON.stringify({ url: String(url || '').trim(), key: String(key || '').trim() })); }
-  function aiClear() { localStorage.removeItem(AI_KEY); }
-
-  async function aiCall(body, signal) {
-    const c = aiCfg();
-    if (!c.url || !c.key) { const e = new Error('AI not set up'); e.code = 'not_set_up'; throw e; }
-    let r;
-    try {
-      r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-HTL-Key': c.key }, body: JSON.stringify(body), signal });
-    } catch (e) {
-      if (e && e.name === 'AbortError') throw e;
-      const er = new Error('Could not reach your AI connection'); er.code = 'offline'; throw er;
+  const lines = t => String(t || '').split(/[\n,]/).map(x => x.trim()).filter(Boolean);
+  const tinkerList = c => { const l = lines(c.tkModels); return l.length ? l : ['thinkingmachines/Inkling-2-Mini-Base']; };
+  const azBase = c => { try { return new URL(String(c.azEndpoint || '').trim()).origin; } catch (e) { return ''; } };
+  // Every model you can pick right now, grouped by where it runs.
+  function aiModels(c) {
+    c = c || aiCfg();
+    const out = OR_MODELS.map(([id, name, provider]) => ({ id, name, group: 'OpenRouter · ' + provider, ready: !!c.orKey }));
+    if (azBase(c) && c.azKey) lines(c.azDeps).forEach(d => out.push({ id: 'azure:' + d, name: d + ' (Azure)', group: 'Azure', ready: true }));
+    if (c.flKey) lines(c.flModels).forEach(m => out.push({ id: 'featherless:' + m, name: m.split('/').pop(), group: 'Featherless', ready: true }));
+    if (c.tkKey) tinkerList(c).forEach(m => out.push({ id: 'tinker:' + m, name: (m === 'thinkingmachines/Inkling-2-Mini-Base' ? 'Inkling 2 Mini Base' : m.split('/').pop()) + ' (Tinker)', group: 'Tinker', ready: true }));
+    return out;
+  }
+  function target(c) {
+    const id = String(c.model || '');
+    const fail = (m) => { const e = new Error(m); e.code = 'not_set_up'; throw e; };
+    if (id.startsWith('azure:')) {
+      const base = azBase(c); if (!base || !c.azKey) fail('Azure needs its endpoint and key');
+      return { via: 'azure', name: 'Azure', url: base + '/openai/v1/chat/completions', model: id.slice(6), headers: { 'Content-Type': 'application/json', 'api-key': c.azKey } };
     }
-    let j = {};
-    try { j = await r.json(); } catch (e) {}
-    if (!r.ok) { const e = new Error(j.error || ('HTTP ' + r.status)); e.code = r.status === 401 ? 'not_granted' : r.status === 429 ? 'rate_limited' : (j.error || 'http_' + r.status); e.status = r.status; throw e; }
-    return j;
+    if (id.startsWith('featherless:')) {
+      if (!c.flKey) fail('Featherless needs its key');
+      return { via: 'featherless', name: 'Featherless', url: 'https://api.featherless.ai/v1/chat/completions', model: id.slice(12), headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + c.flKey } };
+    }
+    if (id.startsWith('tinker:')) {
+      if (!c.tkKey) fail('Tinker needs its key');
+      return { via: 'tinker', name: 'Tinker', url: 'https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1/completions', model: id.slice(7), headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + c.tkKey } };
+    }
+    if (!id) fail('Pick a model');
+    if (!c.orKey) fail('OpenRouter needs its key');
+    return { via: 'openrouter', name: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', model: id, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + c.orKey, 'HTTP-Referer': location.origin, 'X-Title': 'Hold the Line' } };
+  }
+  const aiReady = () => { try { target(aiCfg()); return true; } catch (e) { return false; } };
+  function aiSave(c) { const keep = {}; Object.entries(c || {}).forEach(([k, v]) => { if (v !== undefined && v !== null) keep[k] = typeof v === 'string' ? v.trim() : v; }); localStorage.setItem(AI_KEY, JSON.stringify(keep)); }
+  function aiClear() { const c = aiCfg(); KEY_FIELDS.forEach(k => delete c[k]); aiSave(c); }
+
+  // Base models (Tinker) have no chat format, so they get the talk as a plain script.
+  function scriptOf(msgs) {
+    return msgs.filter(m => m.role !== 'system').map(m => (m.role === 'user' ? 'Me: ' : 'Them: ') + m.content).join('\n\n') + '\n\nThem:';
+  }
+  async function aiCall(input, opts) {
+    const o = opts || {}, c = aiCfg(), t = target(c);
+    let msgs = Array.isArray(input) ? input.filter(m => m && m.content != null).map(m => ({ role: m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user', content: String(m.content) })) : [{ role: 'user', content: String(input) }];
+    msgs = [{ role: 'system', content: SYSTEM }].concat(msgs);
+    const temp = Number.isFinite(+c.temp) ? +c.temp : 1;
+    let url = t.url, body;
+    if (t.via === 'tinker') {
+      const sys = msgs.filter(m => m.role === 'system').map(m => m.content).join('\n\n');
+      body = { model: t.model, prompt: sys + '\n\n' + scriptOf(msgs), max_tokens: o.json ? 1500 : 800, temperature: temp, stop: ['\nMe:', '\nThem:'] };
+    } else {
+      const max = t.via === 'featherless' ? Math.min(4000, parseInt(c.flMax) || 4000) : 4000;
+      body = { model: t.model, messages: msgs, max_tokens: max, temperature: temp };
+    }
+    let r;
+    try { r = await fetch(url, { method: 'POST', headers: t.headers, body: JSON.stringify(body), signal: o.signal }); }
+    catch (e) {
+      if (e && e.name === 'AbortError') throw e;
+      const er = new Error('Couldn\'t reach ' + t.name + (t.via === 'azure' ? '. Check the endpoint address.' : t.via === 'tinker' ? '. Tinker may not take calls straight from a web page.' : '.')); er.code = 'offline'; throw er;
+    }
+    const raw = await r.text();
+    let j = {}; try { j = JSON.parse(raw); } catch (e) {}
+    if (!r.ok) {
+      let m = j.error && (j.error.message || j.error) || j.detail || j.message || raw.slice(0, 200);
+      if (typeof m !== 'string') m = JSON.stringify(m);
+      const e = new Error(t.name + ' said (' + r.status + '): ' + (m || 'no details'));
+      e.code = (r.status === 401 || r.status === 403) ? 'not_granted' : r.status === 429 ? 'rate_limited' : r.status === 402 ? 'no_credit' : 'http_' + r.status;
+      e.status = r.status; throw e;
+    }
+    const ch = (j.choices && j.choices[0]) || {};
+    const text = t.via === 'tinker' ? String(ch.text || '') : String((ch.message && ch.message.content) || '');
+    return { text: text.trim() };
   }
   function parseJson(t) {
-    t = String(t || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
+    t = String(t || '').trim().replace(/<think>[\s\S]*?<\/think>/gi, '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
     try { return JSON.parse(t); } catch (e) {}
     const a = t.indexOf('{'), b = t.lastIndexOf('}');
     if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1));
     throw new Error('Not JSON');
   }
+  const stripThink = t => String(t || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
   function makeSample() {
-    const body = (input, opts) => {
-      const o = opts || {};
-      const b = { tier: o.modelTier === 'quick' ? 'quick' : 'full' };
-      if (Array.isArray(input)) b.messages = input.map(m => ({ role: m.role, content: String(m.content) }));
-      else b.prompt = String(input);
-      return b;
-    };
-    const SAM = async (input, opts) => { const j = await aiCall(body(input, opts), opts && opts.signal); return { text: j.text || '' }; };
-    SAM.json = async (input, opts) => { const j = await aiCall(body(input, opts), opts && opts.signal); return parseJson(j.text); };
+    const SAM = async (input, opts) => { const j = await aiCall(input, opts); return { text: stripThink(j.text) }; };
+    SAM.json = async (input, opts) => { const j = await aiCall(input, Object.assign({}, opts, { json: true })); return parseJson(j.text); };
     return SAM;
   }
-  async function aiTest() { return aiCall({ ping: 1 }); }
+  // A tiny real request, so a wrong key or an empty balance shows up right away.
+  async function aiTest() { const j = await aiCall('Reply with the single word: ready'); return j.text; }
 
   // ---------- speech recognition (one engine, shared) ----------
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -254,7 +307,7 @@
     const docs = await allDocs();
     const out = { app: 'hold-the-line', v: 1, at: new Date().toISOString(), docs: Object.fromEntries(docs), local: {} };
     ['htl_v1', 'htl_mc'].forEach(k => { const v = localStorage.getItem(k); if (v) out.local[k] = v; });
-    const c = aiCfg(); if (c.url) out.aiUrl = c.url;
+    const c = aiCfg(); KEY_FIELDS.forEach(k => delete c[k]); out.ai = c; // your keys never go into a backup
     if (withRecs) {
       const rs = await listRecs(); out.recs = [];
       for (const r of rs) { const { blob, ...rest } = r; out.recs.push({ ...rest, data: await b64(blob) }); }
@@ -267,7 +320,7 @@
     await clearDocs();
     for (const [k, v] of Object.entries(j.docs)) await putDoc(k, v);
     Object.entries(j.local || {}).forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} });
-    if (j.aiUrl && !aiCfg().url) aiSave(j.aiUrl, '');
+    if (j.ai && typeof j.ai === 'object') { const now = aiCfg(); const merged = Object.assign({}, j.ai); KEY_FIELDS.forEach(k => { if (now[k]) merged[k] = now[k]; else delete merged[k]; }); aiSave(merged); }
     let n = 0;
     for (const r of (j.recs || [])) { const { data, ...rest } = r; await putRec({ ...rest, blob: unb64(data, r.type) }); n++; }
     return { recs: n };
@@ -288,7 +341,7 @@
     },
   };
 
-  window.HTL = { aiCfg, aiReady, aiSave, aiClear, aiTest, makeSample, recorder, transcriber, canRecord, hasSR: !!SR, listRecs, delRec, putRec, exportAll, importAll, download };
+  window.HTL = { aiCfg, aiModels, aiReady, aiSave, aiClear, aiTest, makeSample, recorder, transcriber, canRecord, hasSR: !!SR, listRecs, delRec, putRec, exportAll, importAll, download };
 
   // Install to home screen and work offline.
   if ('serviceWorker' in navigator && location.protocol === 'https:') {

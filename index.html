@@ -666,14 +666,30 @@ details.pcard2 summary{cursor:pointer;font-weight:700}
       </div>
     </div>
     <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-      <div class="panel" id="aiPanel">
+      <div class="panel" id="aiPanel" style="grid-column:1/-1">
         <h3>AI connection</h3>
-        <p class="muted small" style="margin:0">The mentor, the live caller, the Whisper, hints, call reviews and post ideas all need this. Recording, shifts, games and your playbook work without it.</p>
-        <label class="fl">Your function's web address<input type="url" id="aiUrl" placeholder="https://...cloudfunctions.net/holdTheLine" autocomplete="off" spellcheck="false"></label>
-        <label class="fl">Passcode<input type="password" id="aiKey" placeholder="The passcode you set in Firebase" autocomplete="off"></label>
-        <div class="row"><button class="btn" id="aiSave">Save and test</button><button class="ghost" id="aiOff">Disconnect</button></div>
+        <p class="muted small" style="margin:0">The mentor, the live caller, the Whisper, hints, call reviews and post ideas all need this. Recording, shifts, games and your playbook work without it. It works like Bloodink: your own keys, and any model you like.</p>
+        <label class="fl">Model<select id="aiModel"></select></label>
+        <label class="fl">Creativity: <span id="aiTempV">1.00</span><input type="range" id="aiTemp" min="0" max="1.5" step="0.025" value="1"></label>
+        <label class="fl">OpenRouter key<input type="password" id="aiOr" placeholder="sk-or-v1-..." autocomplete="off" spellcheck="false"></label>
+        <details class="aiprov"><summary>Azure (your GPT-4o deployment)</summary>
+          <label class="fl">Endpoint<input type="url" id="aiAzE" placeholder="https://your-name.openai.azure.com/" autocomplete="off" spellcheck="false"></label>
+          <label class="fl">Key<input type="password" id="aiAzK" placeholder="KEY 1 from Azure" autocomplete="off"></label>
+          <label class="fl">Deployment name(s), one per line<textarea id="aiAzD" rows="2" placeholder="gpt-4o"></textarea></label>
+        </details>
+        <details class="aiprov"><summary>Featherless (open and fine-tuned models)</summary>
+          <label class="fl">Featherless key<input type="password" id="aiFlK" placeholder="rc_..." autocomplete="off"></label>
+          <label class="fl">Models, one per line (copy the name from the model's Featherless page)<textarea id="aiFlM" rows="3" placeholder="SevenOfNine/Aura-4o-Rebirth-Gemma-4-E4B-Merged"></textarea></label>
+          <label class="fl">Longest reply (tokens): <span id="aiFlXV">4000</span><input type="range" id="aiFlX" min="1000" max="4000" step="250" value="4000"></label>
+        </details>
+        <details class="aiprov"><summary>Tinker (base and fine-tuned models)</summary>
+          <label class="fl">Tinker key<input type="password" id="aiTkK" placeholder="Your Tinker API key" autocomplete="off"></label>
+          <label class="fl">Models, one per line (blank means Inkling 2 Mini Base)<textarea id="aiTkM" rows="2" placeholder="thinkingmachines/Inkling-2-Mini-Base"></textarea></label>
+          <p class="muted small" style="margin:0">Base models continue a script instead of following instructions, so they can play a caller but they're weak at the mentor's scoring, hints and post ideas.</p>
+        </details>
+        <div class="row"><button class="btn" id="aiSave">Save and test</button><button class="ghost" id="aiOff">Forget my keys</button></div>
         <p class="small" id="aiState" style="margin:0"></p>
-        <p class="muted small" style="margin:0">The address and passcode stay on this phone only. Setup steps: <a href="https://github.com/tee818/hold-the-line/blob/main/SETUP.md" target="_blank" rel="noopener" style="color:var(--acc);font-weight:700">SETUP.md</a>.</p>
+        <p class="muted small" style="margin:0">Your keys stay on this phone only. They aren't in the app's code and they don't go into backups, so on a new phone you type them again. Each reply is billed by the provider you picked, from your balance there.</p>
       </div>
       <div class="panel" id="bkPanel">
         <h3>Backup</h3>
@@ -687,6 +703,8 @@ details.pcard2 summary{cursor:pointer;font-weight:700}
 </main>
 
 <style>
+.aiprov{border:1px solid var(--line);border-radius:14px;padding:8px 12px}.aiprov summary{cursor:pointer;font-weight:700}.aiprov[open] summary{margin-bottom:6px}.aiprov .fl{margin-top:6px}
+#aiPanel select,#aiPanel textarea{width:100%}
 .recbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border-radius:18px;padding:10px 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff}
 .recbar.lv{background:var(--card);border-color:var(--line);color:var(--ink)}
 .recbar button.recgo{background:#fff;color:#7d1538}
@@ -1243,7 +1261,7 @@ Return JSON only: {"frame":n,"pull":n,"flow":n,"minutes":n,"verdict":"...","note
     const vd=String(j.verdict||'').toLowerCase(),vt={'nailed it':'Nailed it','strong':'Strong','close':'Close','soft':'Soft'}[vd]||'',lab=j.kind==='another'?'Another way to play it. Edit it till it sounds like you':'Stronger. Edit it till it sounds like you';
     out.innerHTML=`<b class="small">${esc((S.settings.mentorName||'').trim()||'Your mentor')}</b>${vt?`<span class="verdict v-${vd.replace(/\s+/g,'')}">${esc(vt)}</span>`:''}<div class="scores">${['frame','pull','flow','minutes'].map(k=>`<div><b>${esc(j[k]??'-')}</b>${k}</div>`).join('')}</div><p style="margin:0 0 10px">${esc(j.note||'')}</p>${j.better?`<b class="small">${esc(lab)}</b><textarea id="cBetter" style="min-height:60px;margin:6px 0">${esc(j.better)}</textarea><p class="muted small" style="margin:0 0 8px">${esc(j.why||'')}</p>`:(j.why?`<p class="muted small" style="margin:0 0 8px">${esc(j.why)}</p>`:'')}<div class="row"><button class="btn" id="cRetry">Try it again</button>${j.better?'<button class="ghost" id="cSaveBetter">Save it to my playbook</button>':''}</div><div class="mthread" id="mThread"></div><div class="row" style="margin-top:8px"><textarea id="mMsg" style="min-height:54px;flex:1 1 200px" placeholder="Talk back to her: push back, ask why, ask for another"></textarea><button class="ghost" id="mSend">Send</button></div>`;
     MT=[{who:'her',text:(j.note||'')+(j.better?`\n${j.kind==='another'?'another way':'stronger line'}: ${j.better}`:'')}];
-  }catch(e){out.textContent=e?.code==='not_granted'?'Your mentor couldn\'t get in. Check the passcode in Personas & settings.':'Your mentor couldn\'t read that one. Rate it yourself and keep going.';if(e?.code==='not_granted')SAM=null}
+  }catch(e){out.textContent=e?.code==='not_granted'?'Your mentor couldn\'t get in. Check your key in Personas & settings.':'Your mentor couldn\'t read that one. Rate it yourself and keep going.';if(e?.code==='not_granted')SAM=null}
   btn.disabled=false;
 }
 
@@ -1259,7 +1277,7 @@ async function callerTurn(){
   T.filter(m=>m.who!=='sys').forEach(m=>msgs.push({role:m.who==='him'?'assistant':'user',content:m.text}));
   if(msgs[msgs.length-1].role!=='user')msgs.push({role:'user',content:'[She is silent for a moment. Say his next line.]'});
   try{const r=await SAM(msgs,{cache:false});T.pop();const line=r.text.trim().replace(/^["“]|["”]$/g,'');T.push({who:'him',text:line});drawTx();speak(line);whisper(line)}
-  catch(e){T.pop();T.push({who:'sys',text:e?.code==='not_granted'?'The live caller couldn\'t get in. Check the passcode in Personas & settings.':'The line crackled and he dropped. Press New caller to try again.'});drawTx()}
+  catch(e){T.pop();T.push({who:'sys',text:e?.code==='not_granted'?'The live caller couldn\'t get in. Check your key in Personas & settings.':'The line crackled and he dropped. Press New caller to try again.'});drawTx()}
   lBusy=false;
 }
 const MOM={money:'Money moment',tease:'Tease moment',flirt:'Flirt moment',control:'Take control',hold:'Hold him here',rapport:'Warm him up',boundary:'Boundary test'};
@@ -1291,7 +1309,7 @@ Read this exact moment. Return JSON only:
 {"moment":"money|tease|flirt|control|hold|rapport|boundary","read":"one short sentence: what he is really offering or asking for right now, and the door it opens for her","moves":[{"move":"a 2 to 4 word move name","starter":"the first 4 to 8 words of her reply in her voice and register, stopping mid-thought so she finishes it"${S.settings.wl==='lines'?',"line":"one complete reply in her voice and register, under 25 words"':''}}]}
 Give exactly 3 moves, each a different approach. When he opens any door to money, one move must take it. Suggestive is fine; keep it adult. Fantasy money talk is fine; if he names a real limit, keep him with play instead of pushing past it.`,{modelTier:'quick',cache:false,signal:sig});
     if(sig.aborted)return;wLast=j;if(j.moment==='money'||j.moment==='tease')moments++;drawWhisper();statLine();
-  }catch(e){if(sig.aborted)return;wLast={err:e?.code==='not_granted'?'The Whisper couldn\'t get in. Check the passcode in Personas & settings.':'Couldn\'t read this one. Trust your first instinct.'};drawWhisper()}
+  }catch(e){if(sig.aborted)return;wLast={err:e?.code==='not_granted'?'The Whisper couldn\'t get in. Check your key in Personas & settings.':'Couldn\'t read this one. Trust your first instinct.'};drawWhisper()}
 }
 function statLine(){const n=T.filter(m=>m.who==='me').length;$('#lStats').textContent=n?`${n} ${n===1?'reply':'replies'}${moments?` · ${moments} money or tease ${moments===1?'moment':'moments'} offered`:''}`:''}
 function liveSend(){if(lBusy)return;stopMic();const v=$('#lAns').value.trim();if(!v||!T.some(m=>m.who==='him'))return;T.push({who:'me',text:v});try{HTL.recorder.note('sent',v)}catch(e){}addReps(1,[]);$('#lAns').value='';$('#lPartial').textContent='';wLast=null;$('#whBody').innerHTML='<p class="muted small" style="margin:0">He\'s answering...</p>';drawTx();statLine();callerTurn()}
@@ -1426,7 +1444,7 @@ Answer her in your own voice, the way you'd text her: honest, specific, short (t
   try{const r=await SAM(mentorBrief()+`\n\nThis chat with her${ch&&ch.title?` ("${ch.title}")`:''}, so far:\n${hist||'(none)'}\n\n`+task,{cache:false});
     const t=r.text.trim(),lines=[...t.matchAll(/^LINE:\s*(.+)$/gm)].map(m=>m[1].trim().replace(/^["“]|["”]$/g,''));
     myMV.push({who:'her',text:t,lines});addReps(1,[]);}
-  catch(e){myMV.push({who:'her',text:e?.code==='not_granted'?'Your mentor couldn\'t get in. Check the passcode in Personas & settings.':'(she didn\'t answer that one. send it again)'})}
+  catch(e){myMV.push({who:'her',text:e?.code==='not_granted'?'Your mentor couldn\'t get in. Check your key in Personas & settings.':'(she didn\'t answer that one. send it again)'})}
   mvBusy=false;if(ch){ch.updated=Date.now();mcLocal();mcPut(ch)}if(MV===myMV)mvSave();mvDraw();
 }
 
@@ -1884,7 +1902,7 @@ Return JSON only: {"ideas":[{"kind":"<key>","cat":"<femdom category, a few words
   const list=Array.isArray(j?.ideas)?j.ideas:[];
   PCI=list.filter(x=>x&&x.caption).slice(0,5).map(x=>({id:uid(),pf,kind:PKN[x.kind]?x.kind:'oneliner',cat:pcClean(x.cat).slice(0,60),idea:pcClean(x.idea),media:pcClean(x.media),caption:pcClean(x.caption),alt:pcClean(x.alt),why:pcClean(x.why),basis:/^(platform|data|guide|pattern|hunch)$/.test(x.basis)?x.basis:'hunch',tags:pcClean(x.tags),tip:pcClean(x.tip)}));
   $('#pcState').textContent=PCI.length?'':'She came back empty. Try again.';addReps(1,[]);
- }catch(e){$('#pcState').textContent=e?.code==='not_granted'?'Your AI connection turned that down. Check the passcode in Personas & settings.':e?.code==='rate_limited'?'Too many asks at once. Give it a minute.':'She didn\'t answer that one. Try again.'}
+ }catch(e){$('#pcState').textContent=e?.code==='not_granted'?'Your AI provider turned that down. Check your key in Personas & settings.':e?.code==='rate_limited'?'Too many asks at once. Give it a minute.':'She didn\'t answer that one. Try again.'}
  pcBusy=false;$('#pcGo').disabled=false;pcDrawIdeas();
 }
 async function pcCheck(){
@@ -1899,7 +1917,7 @@ Coach it the way you coach her calls: open with what actually works, in specific
 Return JSON only: {"verdict":"post it|close|rework","worked":"<what works, in your voice>","fix":"<the one fix, or empty if none>","captions":["...","...","..."],"tags":"<the tag call>","risk":"<platform rule at risk, or empty>","kind":"<one key from: ${pcKindsFor(pf).filter(k=>k[0]!=='mix').map(k=>k[0]).join(', ')}>"}`,{cache:false});
   PCC={pf,text:v,media,kind:PKN[j?.kind]?j.kind:'oneliner',verdict:String(j?.verdict||'').toLowerCase(),worked:pcClean(j?.worked),fix:pcClean(j?.fix),captions:(Array.isArray(j?.captions)?j.captions:[]).map(pcClean).filter(Boolean).slice(0,3),tags:pcClean(j?.tags),risk:pcClean(j?.risk)};
   $('#pcCState').textContent='';addReps(1,[]);
- }catch(e){$('#pcCState').textContent=e?.code==='not_granted'?'Your AI connection turned that down. Check the passcode in Personas & settings.':'She didn\'t answer that one. Try again.'}
+ }catch(e){$('#pcCState').textContent=e?.code==='not_granted'?'Your AI provider turned that down. Check your key in Personas & settings.':'She didn\'t answer that one. Try again.'}
  pcBusy=false;$('#pcCheck').disabled=false;pcDrawCheck();
 }
 const pcEv=b=>`<span class="ev ${esc(b)}">${esc(b)}</span>`;
@@ -2118,14 +2136,26 @@ document.addEventListener('change',async e=>{
   const t=e.target;if(!t.dataset||!t.dataset.rname)return;const r=await recById(t.dataset.rname);if(!r)return;r.title=t.value.trim()||'Practice call';await HTL.putRec(r);
 });
 
-function aiDraw(){const c=HTL.aiCfg();if(document.activeElement!==$('#aiUrl'))$('#aiUrl').value=c.url||'';if(document.activeElement!==$('#aiKey'))$('#aiKey').value=c.key||'';
+const AIF={aiOr:'orKey',aiAzE:'azEndpoint',aiAzK:'azKey',aiAzD:'azDeps',aiFlK:'flKey',aiFlM:'flModels',aiFlX:'flMax',aiTkK:'tkKey',aiTkM:'tkModels'};
+function aiForm(){const c=Object.assign({},HTL.aiCfg());Object.entries(AIF).forEach(([el,k])=>{c[k]=$('#'+el).value});c.temp=+$('#aiTemp').value;c.model=$('#aiModel').value||c.model;return c}
+function aiFillModels(c){const sel=$('#aiModel'),list=HTL.aiModels(c),want=c.model||'openai/gpt-4o-2024-11-20';const groups={};list.forEach(m=>{(groups[m.group]=groups[m.group]||[]).push(m)});
+  sel.innerHTML=Object.entries(groups).map(([g,ms])=>`<optgroup label="${esc(g)}">${ms.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}${m.ready?'':' (add the OpenRouter key)'}</option>`).join('')}</optgroup>`).join('');
+  if(!list.some(m=>m.id===want)){const o=document.createElement('option');o.value=want;o.textContent=want.replace(/^[a-z]+:/,'')+' (its key or name is missing)';sel.prepend(o)}
+  sel.value=want}
+function aiDraw(){const c=HTL.aiCfg();Object.entries(AIF).forEach(([el,k])=>{const n=$('#'+el);if(document.activeElement!==n)n.value=c[k]!=null?c[k]:(el==='aiFlX'?4000:'')});
+  $('#aiFlXV').textContent=$('#aiFlX').value;const t=Number.isFinite(+c.temp)&&c.temp!==undefined?+c.temp:1;$('#aiTemp').value=t;$('#aiTempV').textContent=t.toFixed(3);aiFillModels(c);
   if(!$('#aiState').dataset.busy)$('#aiState').textContent=HTL.aiReady()?'Connected. The mentor and the live caller are on.':'Not set up yet, so the AI parts are off.'}
-$('#aiSave').onclick=async()=>{const u=$('#aiUrl').value.trim(),k=$('#aiKey').value.trim(),st=$('#aiState');
-  if(!/^https:\/\//.test(u)){st.textContent='The address should start with https://';return $('#aiUrl').focus()}
-  if(!k){st.textContent='Add the passcode too.';return $('#aiKey').focus()}
-  HTL.aiSave(u,k);st.dataset.busy=1;st.textContent='Testing...';
+['aiAzE','aiAzK','aiAzD','aiFlK','aiFlM','aiTkK','aiTkM','aiOr'].forEach(id=>$('#'+id).addEventListener('change',()=>aiFillModels(aiForm())));
+$('#aiFlX').oninput=()=>{$('#aiFlXV').textContent=$('#aiFlX').value};
+$('#aiTemp').oninput=()=>{$('#aiTempV').textContent=(+$('#aiTemp').value).toFixed(3)};
+$('#aiModel').onchange=()=>{const c=aiForm();HTL.aiSave(c);SAM=HTL.aiReady()?HTL.makeSample():null;aiDraw()};
+$('#aiSave').onclick=async()=>{const c=aiForm(),st=$('#aiState');
+  if(c.azEndpoint&&!/^https:\/\//.test(c.azEndpoint)){st.textContent='The Azure endpoint should start with https://';return $('#aiAzE').focus()}
+  HTL.aiSave(c);aiFillModels(c);
+  if(!HTL.aiReady()){SAM=null;st.textContent=/^azure:/.test(c.model)?'Azure needs its endpoint, key and deployment name.':/^featherless:/.test(c.model)?'Featherless needs its key and the model name.':/^tinker:/.test(c.model)?'Tinker needs its key.':'Add your OpenRouter key, or pick a model from a provider you set up.';return}
+  st.dataset.busy=1;st.textContent='Testing with one tiny message...';
   try{await HTL.aiTest();SAM=HTL.makeSample();st.textContent='Connected. The mentor and the live caller are on.'}
-  catch(e){SAM=null;st.textContent=e?.code==='not_granted'?'The address answered, but the passcode doesn\'t match the one in Firebase.':e?.code==='offline'?'Couldn\'t reach that address. Check it was copied whole.':'That didn\'t work ('+(e?.message||'error')+'). Check the address and the setup steps.'}
+  catch(e){SAM=HTL.makeSample();st.textContent=e?.code==='not_granted'?'The provider turned the key down. Check it was copied whole. ('+(e.message||'')+')':e?.code==='no_credit'?'The key works, but that account is out of credit.':e?.code==='rate_limited'?'Saved. The provider is busy right now, so try again in a minute.':e?.code==='offline'?(e.message||'Couldn\'t reach the provider.'):'Saved, but the test didn\'t go through: '+(e?.message||'error')}
   delete st.dataset.busy};
 $('#aiOff').onclick=()=>{HTL.aiClear();SAM=null;aiDraw()};
 async function bkSave(all){const st=$('#bkState');st.textContent=all?'Packing your recordings in too...':'Packing it up...';

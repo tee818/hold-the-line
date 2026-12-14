@@ -1,51 +1,28 @@
-# Connecting the mentor (one time)
+# Turning on the mentor and callers
 
-The app is public on GitHub Pages, so the Claude key can't live in it. Instead a tiny Firebase function keeps the key as a secret and answers only when the app sends your passcode.
-
-This sits in its own corner of your Firebase project (its own "codebase"), so deploying it doesn't touch Bloodink's functions.
-
-## What it costs
-
-- **Firebase:** Cloud Functions need the **Blaze** (pay as you go) plan, which asks for a card. Blaze includes a free amount every month: 2 million function calls, 400,000 GB-seconds and 200,000 CPU-seconds of run time, and 5 GB of data out. One person practicing stays far inside that, so this part should cost $0 or a few cents. (firebase.google.com/pricing)
-- **Secret Manager** (where the key is kept): 6 secret versions and 10,000 reads a month are free. This uses 2 secrets. (cloud.google.com/secret-manager/pricing)
-- **Claude API:** paid separately from your Claude subscription, through an Anthropic Console account with credits. The function uses Claude Opus 5.5 at $4 per million tokens in and $20 per million out. My estimate is roughly 1 to 6 cents per reply, depending on how long the call is. You can set a monthly spending limit in the Console.
-
-Tip: in Google Cloud Billing you can add a budget alert (say $5) so nothing surprises you.
+Hold the Line talks to AI the same way Bloodink does: with your own provider keys, typed into the app and kept on your phone only. Nothing to deploy and no server.
 
 ## Steps
 
-1. **Get a Claude API key.** Sign in at console.anthropic.com, add credits under Billing, then make a key under API Keys. Copy it somewhere safe for a minute. Never paste it into the app, GitHub or a chat.
-2. **Upgrade Firebase.** In the Firebase console, open your project, click the plan name at the bottom left and choose Blaze.
-3. **Install the tools** on a computer (once): install Node.js 22 from nodejs.org, then in a terminal run
-   ```
-   npm install -g firebase-tools
-   firebase login
-   ```
-4. **Get this repository** on that computer:
-   ```
-   git clone https://github.com/tee818/hold-the-line.git
-   cd hold-the-line/functions
-   npm install
-   cd ..
-   ```
-5. **Store the two secrets.** Run each line, and paste the value when it asks:
-   ```
-   firebase functions:secrets:set ANTHROPIC_API_KEY --project YOUR-PROJECT-ID
-   firebase functions:secrets:set HTL_PASSCODE --project YOUR-PROJECT-ID
-   ```
-   The passcode is anything long you make up (a sentence works). It keeps strangers from spending your credits.
-6. **Deploy only this function:**
-   ```
-   firebase deploy --only functions:hold-the-line --project YOUR-PROJECT-ID
-   ```
-   If it asks how long to keep old container images, choosing a day or so keeps storage free. When it finishes it prints a **Function URL** ending in `holdtheline-...run.app` (or `.../holdTheLine`). Copy it.
-7. **Connect the app.** In Hold the Line open **Personas & settings → AI connection**, paste the Function URL and your passcode, and press **Save and test**. When it says connected, callers and the mentor are live.
+1. Open Hold the Line and go to **Personas & settings → AI connection**.
+2. Paste your **OpenRouter key** (the same kind of key Bloodink uses; you can make a new one at openrouter.ai under Keys, or reuse the one you have).
+3. Pick a **Model**. The list is Bloodink's: GPT-4o, DeepSeek, Kimi, Qwen, GLM, Gemini, Grok and the rest, all through OpenRouter.
+4. Optional, open any of these if you want them in the list too:
+   - **Azure:** your endpoint, KEY 1 and the deployment name (gpt-4o).
+   - **Featherless:** your key and the model names, one per line, copied from each model's Featherless page.
+   - **Tinker:** your key and models (blank means Inkling 2 Mini Base).
+5. Press **Save and test**. It sends one tiny message to the model you picked. When it says connected, callers and the mentor are live.
 
-The passcode is saved only on that phone. On a new phone, enter it again.
+## Good to know
 
-## If something goes wrong
+- **Keys stay on this phone.** They aren't in the code on GitHub and they aren't in backup files. On a new phone, type them in again.
+- **Cost:** each reply is paid from your balance at the provider you picked, at that model's price. Prices differ a lot from model to model, and openrouter.ai/models shows each one. Featherless pay-as-you-go draws on your Featherless balance the same way.
+- **Creativity** is the temperature, the same slider idea as Bloodink.
+- **Base models** (Tinker) continue a script instead of following instructions, so they can play a caller but they're weak at the mentor's scoring, hints and post ideas. A chat model is the better pick for those.
 
-- **"The passcode doesn't match the one in Firebase":** the passcode in the app and the HTL_PASSCODE secret differ. Set the secret again and redeploy (steps 5 and 6).
-- **"Couldn't reach that address":** the Function URL was cut off when copied. Copy it again from the deploy output or the Firebase console (Functions).
-- **Connected, but callers and the mentor don't answer:** the test only checks the passcode. Most often the Anthropic Console is out of credits or the key was deleted. The function's log in the Firebase console (Functions, then Logs) shows the reason.
-- To switch everything off, delete the function in the Firebase console (Functions), or remove the key in the Anthropic Console.
+## If the test fails
+
+- **"The provider turned the key down":** the key was cut off when pasted, or was deleted. Paste it again.
+- **"Out of credit":** top up at that provider.
+- **"Couldn't reach Azure":** check the endpoint address.
+- **Tinker can't be reached:** Tinker may not take calls straight from a web page. Bloodink shows the same message when that happens.

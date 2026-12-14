@@ -1,5 +1,5 @@
 // Hold the Line: keeps the app working offline. Your data and recordings never pass through here.
-const CACHE = 'hold-the-line-v1';
+const CACHE = 'hold-the-line-v2';
 const SHELL = ['./', './index.html', './platform.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
