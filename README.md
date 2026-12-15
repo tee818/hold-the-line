@@ -9,6 +9,7 @@ Open it at **https://tee818.github.io/hold-the-line/** and add it to your home s
 - Every screen, persona and mode from the Claude version, with the same look.
 - **Record this call** on a call or a live shift. You get the audio back, plus a transcript of what callers said, what you said out loud and what you sent, on the new **Recordings** screen.
 - **Speak it** into any box: tap a box and a mic button appears under it. If it doesn't show in your browser, your keyboard's own mic still works.
+- **Copy** buttons on every mentor reply, every line she suggests, captions and transcripts. All the words in the app can also be pressed and held to select.
 - Everything saves on your phone. **Personas & settings → Backup** makes a file you can keep or move to another device.
 
 ## What needs one setup step

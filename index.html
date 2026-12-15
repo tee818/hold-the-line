@@ -135,8 +135,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <section class="hero">
     <div class="wrap">
       <div class="persona">
-        <div class="muted small" style="color:#f3b6c7">Tonight you are</div>
-        <h1 id="pName">Goddess Maya Reign</h1>
+        <div class="pmast"><img class="mascot" src="maya.svg" alt="" width="400" height="420"><div><div class="muted small" style="color:#f3b6c7">Tonight you are</div>
+        <h1 id="pName">Goddess Maya Reign</h1></div></div>
         <div class="chips" id="pChips"></div>
         <div class="tp"><span>Today's principle · callers who test it pay +3 bonus minutes</span><b id="tpName"></b><p id="tpLine"></p></div>
         <div class="stats">
@@ -504,6 +504,17 @@ label.fl{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15
 </style>
 <style>
 .mv{max-width:860px;margin:0 auto;padding:18px max(16px,4vw) 40px;display:flex;flex-direction:column;gap:14px}
+.pmast{display:flex;align-items:center;gap:14px}.mascot{width:clamp(96px,22vw,170px);height:auto;flex:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35));animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-1.5deg)}}
+.mvwho{display:flex;align-items:center;gap:12px}.mvav{width:64px;height:auto;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+body,.b,.sub,.rtx,.txt,.t,.alt,.pi,.idea,.tp,p,li{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.cprow{display:flex;justify-content:flex-end;margin-top:6px}
+.cpb,.lnb button{min-height:32px;padding:0 12px;font-size:13px;border:1.5px solid var(--line);background:var(--bg);font-family:Figtree,sans-serif;font-style:normal;font-weight:600}
+.mvtx .ln{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 10px 8px 12px;font-family:"Bodoni Moda",serif;font-style:italic}
+.mvtx .ln span{flex:1}.lnb{display:flex;gap:6px;flex:none}
+.cpsheet{position:fixed;inset:0;background:rgba(10,2,6,.6);display:none;align-items:flex-end;justify-content:center;z-index:50}.cpsheet.on{display:flex}
+.cpin{background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:18px;width:min(640px,100%);display:grid;gap:10px}.cpin p{margin:0}
+.cpin textarea{min-height:160px;border-radius:14px;border:1.5px solid var(--line);padding:10px;background:var(--bg);-webkit-user-select:text;user-select:text}
 .mvhead{border-radius:24px;background:var(--wine);color:#fff;padding:18px 20px;display:grid;gap:10px}
 .mvhead h2{font-size:30px;font-style:italic}
 .mvhead p{margin:0;color:#f6d5dd;font-size:15px}
@@ -518,13 +529,12 @@ label.fl{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15
 .mvtx .sub{align-self:flex-end;background:var(--blush);color:var(--ink);border-radius:20px;padding:12px 16px;max-width:82%;font-size:16px}
 .mvtx .sub b{display:block;font-size:12px;color:var(--soft);font-weight:600}
 .mvtx .lines{display:grid;gap:6px;margin-top:8px}
-.mvtx .lines button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;min-height:auto;padding:8px 12px;font-family:"Bodoni Moda",serif;font-style:italic;font-weight:500;font-size:17px}
-.mvtx .lines button:hover{border-color:var(--acc)}
+.mvtx .ln{font-size:17px}.mvtx .ln:hover{border-color:var(--acc)}
 </style>
 <main id="v-mv" class="hide">
   <div class="mv">
     <div class="mvhead">
-      <h2 id="mvTitle">Your mentor</h2>
+      <div class="mvwho"><img class="mvav" src="maya.svg" alt="" width="400" height="420"><h2 id="mvTitle">Your mentor</h2></div>
       <p>Paste what a sub said and she'll tell you what he's really after and give you lines to answer with, in your voice. Or just ask her anything about the work.</p>
       <div class="seg" id="mvMode"><button data-mvm="sub" aria-pressed="true">A sub said…</button><button data-mvm="ask" aria-pressed="false">Ask her</button></div>
       <div class="mvchats"><select class="f" id="mvPick" aria-label="Your chats with her"></select><input type="text" class="f hide" id="mvName" aria-label="Name this chat" placeholder="Name this chat"><button id="mvNew">New chat</button><button id="mvRen">Rename</button><button id="mvDel">Delete</button></div>
@@ -1006,6 +1016,12 @@ const SWATCH=['#ff3d7f','#e8a33d','#9b6bff','#e0213d','#2fb59a'];
 const VOICES=[['glassy','Glassy'],['buttery','Buttery'],['airy','Airy'],['rounded','Rounded']];
 const LEVELS=[[0,'New on the line'],[100,'Night shift'],[300,'Regulars ask for you'],[700,'Velvet voice'],[1500,'Top of the board'],[3000,'Reigning']];
 const $=s=>document.querySelector(s);
+function htlCopy(t,b){t=String(t||'');const done=ok=>{if(!b)return;const o=b.dataset.lbl||b.textContent;b.dataset.lbl=o;b.textContent=ok?'Copied':'Hold to copy';clearTimeout(b._ct);b._ct=setTimeout(()=>{b.textContent=o},1600)};
+  const old=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}};
+  const sheet=()=>{let d=document.getElementById('cpSheet');if(!d){d=document.createElement('div');d.id='cpSheet';d.className='cpsheet';d.innerHTML='<div class="cpin"><p>Press and hold the words, then tap Copy.</p><textarea readonly></textarea><button class="btn">Done</button></div>';document.body.appendChild(d);d.querySelector('button').onclick=()=>d.classList.remove('on')}const ta=d.querySelector('textarea');ta.value=t;d.classList.add('on');setTimeout(()=>{ta.focus();ta.select()},50)};
+  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(()=>done(true),()=>{const ok=old();done(ok);if(!ok)sheet()});return}}catch(e){}
+  const ok=old();done(ok);if(!ok)sheet()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b){e.stopPropagation();htlCopy(b.dataset.cp,b)}},true);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1435,7 +1451,7 @@ function mvDelete(){const c=chNow();if(!c)return;if(!mvDelArm){mvDelArm=1;$('#mv
 function mvDraw(typing){
   mvList();
   const nm=(S.settings.mentorName||'').trim()||'Your mentor';$('#mvTitle').textContent=nm;
-  $('#mvTx').innerHTML=(MV.length?MV.map((m,i)=>m.who==='me'?`<div class="sub"><b>${m.mode==='sub'?'He said':'You'}</b>${m.pics&&m.pics.length?`<div class="mvpics">${m.pics.map(u=>`<img src="${esc(u)}" alt="Picture you shared">`).join('')}</div>`:''}${esc(m.text)}</div>`:`<div class="b him">${esc(m.text.replace(/^LINE:.*$/gm,'').trim())}${m.lines&&m.lines.length?`<div class="lines">${m.lines.map((l,k)=>`<button data-mvl="${i}:${k}">${esc(l)}</button>`).join('')}</div>`:''}</div>`).join(''):`<div class="b sys">Nothing yet. Paste a sub's message, or ask her something.</div>`)+(typing?'<div class="b sys">typing...</div>':'');
+  $('#mvTx').innerHTML=(MV.length?MV.map((m,i)=>m.who==='me'?`<div class="sub"><b>${m.mode==='sub'?'He said':'You'}</b>${m.pics&&m.pics.length?`<div class="mvpics">${m.pics.map(u=>`<img src="${esc(u)}" alt="Picture you shared">`).join('')}</div>`:''}${esc(m.text)}</div>`:`<div class="b him">${esc(m.text.replace(/^LINE:.*$/gm,'').trim())}${m.lines&&m.lines.length?`<div class="lines">${m.lines.map((l,k)=>`<div class="ln"><span>${esc(l)}</span><div class="lnb"><button data-cp="${esc(l)}">Copy</button><button data-mvl="${i}:${k}">Save</button></div></div>`).join('')}</div>`:''}<div class="cprow"><button class="cpb" data-cp="${esc(m.text.replace(/^LINE:.*$/gm,'').trim()+(m.lines&&m.lines.length?'\n\n'+m.lines.join('\n'):''))}">Copy</button></div></div>`).join(''):`<div class="b sys">Nothing yet. Paste a sub's message, or ask her something.</div>`)+(typing?'<div class="b sys">typing...</div>':'');
   document.querySelectorAll('#mvMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mvm===mvMode));
   $('#mvIn').placeholder=mvMode==='sub'?'Paste exactly what he said':'Ask her anything, or tell her how it went: a caller, a price, a freeze, a rule';
   $('#mvTx').lastElementChild?.scrollIntoView({block:'nearest'});
@@ -1977,7 +1993,7 @@ function renderPost(){
  $('#pcGo').textContent=pcKind==='mix'?'Give me 5 ideas':`Give me 5 ${PKN[pcKind].toLowerCase()} ideas`;
  pcDrawIdeas();pcDrawCheck();pcDrawSide();
 }
-function pcCopy(t,b){navigator.clipboard?.writeText(t).then(()=>{const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1400)}).catch(()=>{})}
+function pcCopy(t,b){htlCopy(t,b)}
 function pcClick(b){
  if(b.dataset.pf){pcPf=b.dataset.pf;return renderPost()}
  if(b.dataset.pck){pcKind=b.dataset.pck;return renderPost()}
@@ -2003,7 +2019,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.track)return startCalls([b.dataset.track],false);
   if(b.dataset.r!==undefined&&b.closest('#rRate'))return rate(+b.dataset.r);
   if(b.dataset.del){delItem(b.dataset.del);renderBook();return render()}
-  if(b.dataset.copy){const x=L.find(i=>i.id===b.dataset.copy);navigator.clipboard?.writeText(x.text).then(()=>{b.textContent='Copied'}).catch(()=>{});return}
+  if(b.dataset.copy){const x=L.find(i=>i.id===b.dataset.copy);if(x)htlCopy(x.text,b);return}
   if(b.dataset.k){kind=b.dataset.k;document.querySelectorAll('#addKind button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#aTitle').classList.toggle('hide',kind!=='ref');$('#aStage').classList.toggle('hide',kind==='ref');$('#aText').placeholder=kind==='ref'?'Paste the whole back-and-forth':'Write the line the way you\'d say it';return}
   if(b.dataset.use){S.active=b.dataset.use;saveState();return render()}
   if(b.dataset.edit)return editPersona(b.dataset.edit);
@@ -2021,7 +2037,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.qs){S.settings.qs=+b.dataset.qs;saveState();return renderSet()}
   if(b.dataset.aimset!==undefined){S.settings.aims=+b.dataset.aimset;saveState();return renderSet()}
   if(b.dataset.mvm){mvMode=b.dataset.mvm;return mvDraw()}
-  if(b.dataset.mvl){const [i,k]=b.dataset.mvl.split(':').map(Number);const line=MV[i]?.lines?.[k];if(line){const x={id:uid(),kind:'line',text:line,track:trackKeys()[0],stage:'',created:Date.now()};L.push(x);saveItem(x);b.disabled=true;b.textContent=line+'  · saved'}return}
+  if(b.dataset.mvl){const [i,k]=b.dataset.mvl.split(':').map(Number);const line=MV[i]?.lines?.[k];if(line){const x={id:uid(),kind:'line',text:line,track:trackKeys()[0],stage:'',created:Date.now()};L.push(x);saveItem(x);b.disabled=true;b.textContent='Saved'}return}
   if(b.dataset.rg!==undefined)return rgPick(+b.dataset.rg);
   if(b.dataset.gstart)return gmStart(b.dataset.gstart);
   if(b.dataset.gm!==undefined)return gmPick(+b.dataset.gm);
@@ -2054,7 +2070,7 @@ $('#gmMic').onclick=()=>micClick($('#gmAns'),$('#gmMic'),$('#gmPartial'));
 $('#gmAns').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();gmReveal(false)}});
 document.addEventListener('input',e=>{const k=e.target.dataset?.scr;if(!k)return;scr()[k]=e.target.value;clearTimeout(scrT);scrT=setTimeout(()=>{saveState();const s=scr();$('#scrCount').textContent=`${SECS.filter(([x])=>(s[x]||'').trim()).length} of ${SECS.length} sections · ${Object.values(s).join(' ').trim().split(/\s+/).filter(Boolean).length} words`},500)});
 $('#drNext').onclick=drill;$('#drShow').onclick=drShow;
-$('#scrCopy').onclick=()=>{navigator.clipboard?.writeText(scrText()).then(()=>{$('#scrCopy').textContent='Copied'}).catch(()=>{})};
+$('#scrCopy').onclick=()=>htlCopy(scrText(),$('#scrCopy'));
 $('#scrLive').onchange=e=>{S.settings.scrLive=e.target.checked?1:0;saveState()};$('#rgAgain').onclick=rgStart;$('#rgNext').onclick=()=>{rgi++;rgShow()};
 $('#cHint').onclick=hint;
 $('#muteBtn').onclick=()=>setMusic(!S.settings.music);
@@ -2131,7 +2147,7 @@ async function recDraw(){
     return `<div class="panel reci"><div class="rhead"><b>${esc(r.title||'Practice call')}</b><span class="muted small">${esc(d)} · ${fmtT(r.ms)}${r.persona?' · as '+esc(r.persona):''}</span></div>
     <audio controls preload="metadata" src="${u}"></audio>
     ${tx?`<details><summary>Transcript</summary><div class="rtx">${tx}</div></details>`:'<p class="muted small" style="margin:0">No words were caught for this one.</p>'}
-    <div class="row"><input class="rname" data-rname="${esc(r.id)}" value="${esc(r.title||'')}" aria-label="Name this recording"><button class="ghost" data-rdl="${esc(r.id)}">Download</button><button class="ghost" data-rdel="${esc(r.id)}">${recDelArm===r.id?'Tap again to delete':'Delete'}</button></div></div>`}).join(''):'<div class="empty">No recordings yet. Start a shift or an endless caller and tap Record this call.</div>';
+    <div class="row"><input class="rname" data-rname="${esc(r.id)}" value="${esc(r.title||'')}" aria-label="Name this recording">${tx?`<button class="ghost" data-cp="${esc((r.lines||[]).map(l=>`${fmtT(l.at)} ${who[l.who]||l.who}: ${l.text}`).join('\n'))}">Copy transcript</button>`:''}<button class="ghost" data-rdl="${esc(r.id)}">Download</button><button class="ghost" data-rdel="${esc(r.id)}">${recDelArm===r.id?'Tap again to delete':'Delete'}</button></div></div>`}).join(''):'<div class="empty">No recordings yet. Start a shift or an endless caller and tap Record this call.</div>';
   try{const e=await navigator.storage.estimate();$('#recSpace').textContent=`${list.length} recording${list.length===1?'':'s'}. Space used by this app: ${(e.usage/1048576).toFixed(1)} MB.`}catch(e){$('#recSpace').textContent=''}
 }
 async function recById(id){return (await HTL.listRecs()).find(r=>r.id===id)}

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420">
+<defs>
+ <radialGradient id="bg" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#ff86a8"/><stop offset="1" stop-color="#a5123f"/></radialGradient>
+ <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93573a"/><stop offset="1" stop-color="#70391f"/></linearGradient>
+ <linearGradient id="lx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14030a"/><stop offset=".35" stop-color="#3a0a1d"/><stop offset=".5" stop-color="#14030a"/><stop offset="1" stop-color="#0c0206"/></linearGradient>
+ <linearGradient id="lp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4174a"/><stop offset="1" stop-color="#8e0b2e"/></linearGradient>
+ <linearGradient id="hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a0912"/><stop offset="1" stop-color="#0d0206"/></linearGradient>
+ <clipPath id="c"><circle cx="200" cy="210" r="196"/></clipPath>
+</defs>
+<circle cx="200" cy="210" r="196" fill="url(#bg)"/>
+<g fill="#ffd6e1" opacity=".9"><path d="M58 118l6 15 15 6-15 6-6 15-6-15-15-6 15-6z"/><path d="M342 96l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M346 260l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
+<g fill="none" stroke="#ffd6e1" stroke-width="3" opacity=".7"><path d="M60 250c-6-8 2-18 10-12 8-6 16 4 10 12l-10 10z"/></g>
+<g clip-path="url(#c)">
+ <!-- hair back, long and full -->
+ <path d="M104 160c-14 80-10 170 6 260h180c16-90 20-180 6-260-20-110-172-110-192 0z" fill="url(#hr)"/>
+ <!-- shoulders -->
+ <path d="M40 430c6-70 44-108 104-122 18-4 36-12 56-12s38 8 56 12c60 14 98 52 104 122z" fill="url(#sk)"/>
+ <path d="M150 316c-10 8-18 20-22 34M250 316c10 8 18 20 22 34" stroke="#5c2d18" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>
+ <!-- neck -->
+ <path d="M172 226h56l6 70c-14 22-54 22-68 0z" fill="#683420"/>
+ <path d="M172 262c18 14 38 14 56 0" stroke="#4e2414" stroke-width="3" fill="none" opacity=".5"/>
+ <!-- latex top, sweetheart with straps -->
+ <path d="M112 430l16-70c18-16 40-20 72 2 32-22 54-18 72-2l16 70z" fill="url(#lx)"/>
+ <path d="M128 360l-6-40M272 360l6-40" stroke="#14030a" stroke-width="8" stroke-linecap="round"/>
+ <path d="M140 372c14-8 30-8 48 2" stroke="#9a3a5c" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+ <path d="M200 362v68" stroke="#2a0812" stroke-width="2"/>
+ <!-- choker and lock -->
+ <path d="M168 270c20 12 44 12 64 0v14c-20 12-44 12-64 0z" fill="#14030a"/>
+ <circle cx="200" cy="290" r="4" fill="none" stroke="#f2c14e" stroke-width="2.5"/>
+ <rect x="192" y="296" width="16" height="14" rx="3" fill="#f2c14e"/><path d="M196 297v-4a4 4 0 0 1 8 0v4" stroke="#f2c14e" stroke-width="2.5" fill="none"/>
+ <!-- face -->
+ <path d="M134 144c0-56 30-90 66-90s66 34 66 90c0 56-26 98-66 106-40-8-66-50-66-106z" fill="url(#sk)"/>
+ <path d="M150 200c4 20 14 36 28 46" stroke="#5c2d18" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/>
+ <!-- hair front: side part, two curtains and a crown -->
+ <path d="M132 128c4-60 40-84 76-84s62 18 66 70c-14-26-36-38-60-38-36 0-64 20-82 52z" fill="url(#hr)"/>
+ <path d="M226 54c-56 4-94 40-96 98-2 52-8 96-26 136 38-26 50-80 48-120-2-44 24-78 74-94z" fill="url(#hr)"/>
+ <path d="M222 56c34 6 52 40 52 94 0 54 8 100 28 136-36-26-48-76-46-114 2-44-10-90-34-116z" fill="url(#hr)"/>
+ <path d="M200 66c-34 12-52 46-56 92" stroke="#5a1f33" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+ <path d="M240 70c14 18 20 44 20 76" stroke="#5a1f33" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>
+ <!-- brows: one arched up -->
+ <path d="M150 140c12-12 28-14 40-6" stroke="#14030a" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+ <path d="M212 128c14-12 32-12 42 2" stroke="#14030a" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+ <!-- lids shadow -->
+ <path d="M152 156c12-8 28-8 38 0M210 152c12-8 28-8 38 0" stroke="#c34a74" stroke-width="7" fill="none" opacity=".45" stroke-linecap="round"/>
+ <!-- eyes, heavy lidded -->
+ <path d="M154 162c10-4 26-4 34 0-8 6-26 6-34 0z" fill="#fff"/>
+ <path d="M164 160a8 6 0 0 0 16 2z" fill="#2a120a"/>
+ <path d="M150 162c12-8 30-8 40 0" stroke="#0a0205" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M150 162l-12-6" stroke="#0a0205" stroke-width="4" stroke-linecap="round"/>
+ <path d="M212 158c10-4 26-4 34 0-8 6-26 6-34 0z" fill="#fff"/>
+ <path d="M222 156a8 6 0 0 0 16 2z" fill="#2a120a"/>
+ <path d="M208 158c12-8 30-8 40 0" stroke="#0a0205" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M248 158l12-8" stroke="#0a0205" stroke-width="4" stroke-linecap="round"/>
+ <!-- nose -->
+ <path d="M202 172c-2 12-4 20-10 26 6 5 14 5 20 0" stroke="#4e2414" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <!-- blush -->
+ <ellipse cx="160" cy="194" rx="15" ry="8" fill="#e0567a" opacity=".22"/><ellipse cx="242" cy="192" rx="15" ry="8" fill="#e0567a" opacity=".22"/>
+ <!-- lips, full, smirk to her left -->
+ <path d="M176 218c8-7 16-9 24-4 8-6 18-6 28 0l4 -2c-2 6-6 8-10 8-14 2-32 2-46-2z" fill="url(#lp)"/>
+ <path d="M176 218c14 4 32 4 50 0 2 0 4-1 6-2-10 18-48 22-56 2z" fill="url(#lp)"/>
+ <path d="M232 214c4-1 7-4 8-8" stroke="#4e1424" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+ <path d="M176 218c14 4 34 4 56-2" stroke="#5a0518" stroke-width="2" fill="none" stroke-linecap="round"/>
+ <ellipse cx="200" cy="226" rx="8" ry="2.4" fill="#fff" opacity=".4"/>
+ <!-- hoops -->
+ <circle cx="134" cy="200" r="13" fill="none" stroke="#f2c14e" stroke-width="3.5"/>
+ <!-- headset over the top of her head -->
+ <path d="M132 150c-6-110 142-110 136 0" stroke="#f2c14e" stroke-width="5" fill="none" stroke-linecap="round" opacity=".95"/>
+ <rect x="256" y="140" width="22" height="34" rx="11" fill="#14030a" stroke="#f2c14e" stroke-width="3"/>
+ <path d="M266 172c0 34-22 52-42 50" stroke="#14030a" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <circle cx="222" cy="222" r="5.5" fill="#f2c14e"/>
+</g>
+</svg>
