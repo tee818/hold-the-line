@@ -17,6 +17,7 @@ Hold the Line talks to AI the same way Bloodink does: with your own provider key
 
 - **Keys stay on this phone.** They aren't in the code on GitHub and they aren't in backup files. On a new phone, type them in again.
 - **Cost:** each reply is paid from your balance at the provider you picked, at that model's price. Prices differ a lot from model to model, and openrouter.ai/models shows each one. Featherless pay-as-you-go draws on your Featherless balance the same way.
+- **Pictures** need a model marked "sees pictures" in the model list, like GPT-4o (your Azure gpt-4o counts). A picture costs more than the same message in words. If your model can't see pictures, the app says so before anything is sent.
 - **Creativity** is the temperature, the same slider idea as Bloodink.
 - **Base models** (Tinker) continue a script instead of following instructions, so they can play a caller but they're weak at the mentor's scoring, hints and post ideas. A chat model is the better pick for those.
 

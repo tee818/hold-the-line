@@ -531,9 +531,11 @@ label.fl{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15
     </div>
     <div class="mvtx" id="mvTx"></div>
     <div class="panel">
+      <div class="picbox hide" id="mvPics"></div>
       <textarea id="mvIn" style="min-height:90px" placeholder="Paste exactly what he said"></textarea>
-      <div class="row"><span class="small muted" id="mvStore">Saved on this device for now.</span><button class="btn" id="mvSend" style="margin-left:auto">Send</button></div>
-      <p class="muted small" style="margin:0">She remembers everything in this chat, even after you close the app. Start a new chat for a new guy or a new topic, and come back to any old one from the list. Tap any line she gives you to save it to your playbook.</p>
+      <p class="small picnote hide" id="mvPicNote" style="margin:0"></p>
+      <div class="row"><button class="ghost" id="mvPic" type="button">Add a picture</button><input type="file" id="mvFile" accept="image/*" multiple class="hide"><span class="small muted" id="mvStore">Saved on this device for now.</span><button class="btn" id="mvSend" style="margin-left:auto">Send</button></div>
+      <p class="muted small" style="margin:0">She remembers everything in this chat, even after you close the app. Start a new chat for a new guy or a new topic, and come back to any old one from the list. Tap any line she gives you to save it to your playbook. Add a picture, like a screenshot of his message, and she reads it.</p>
     </div>
   </div>
 </main>
@@ -609,7 +611,9 @@ details.pcard2 summary{cursor:pointer;font-weight:700}
           <p class="muted small" style="margin:0">Paste a caption you're about to post. She'll tell you what works, fix only what would cost you, give you three more ways to say it, and make the call on tags.</p>
           <textarea id="pcDraft" style="min-height:90px" placeholder="Your caption, exactly as you'd post it"></textarea>
           <input type="text" id="pcMedia" placeholder="What goes with it? e.g. 30-sec audio clip, heels photo, no media" aria-label="What goes with the caption">
-          <div class="row"><button class="btn" id="pcCheck">Check it</button><span class="small muted" id="pcCState"></span></div>
+          <div class="picbox hide" id="pcPics"></div>
+          <p class="small picnote hide" id="pcPicNote" style="margin:0"></p>
+          <div class="row"><button class="btn" id="pcCheck">Check it</button><button class="ghost" id="pcPic" type="button">Add the photo</button><input type="file" id="pcFile" accept="image/*" multiple class="hide"><span class="small muted" id="pcCState"></span></div>
           <div id="pcCheckOut" style="display:grid;gap:12px"></div>
         </div>
       </div>
@@ -703,6 +707,10 @@ details.pcard2 summary{cursor:pointer;font-weight:700}
 </main>
 
 <style>
+.picbox{display:flex;flex-wrap:wrap;gap:8px}.picbox .pic{position:relative}.picbox img,.mvpics img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
+.picbox .pic button{position:absolute;top:-8px;right:-8px;min-height:auto;width:26px;height:26px;padding:0;border-radius:50%;background:var(--ink);color:var(--card);font-weight:700;line-height:1}
+.mvpics{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.picnote{color:var(--acc);font-weight:600}
+.fmic{position:absolute;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:70vw}.fmic.hide{display:none}.fmic .mic{background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.18);padding:6px 12px;min-height:auto;font-size:14px}.fmic .mic.live{background:var(--acc);color:#fff}.fmic .fmp{font-size:13px;font-style:italic;background:var(--card);border-radius:10px;padding:0 8px;color:var(--ink)}.fmic .fmp:empty{display:none}
 .aiprov{border:1px solid var(--line);border-radius:14px;padding:8px 12px}.aiprov summary{cursor:pointer;font-weight:700}.aiprov[open] summary{margin-bottom:6px}.aiprov .fl{margin-top:6px}
 #aiPanel select,#aiPanel textarea{width:100%}
 .recbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border-radius:18px;padding:10px 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff}
@@ -1427,24 +1435,26 @@ function mvDelete(){const c=chNow();if(!c)return;if(!mvDelArm){mvDelArm=1;$('#mv
 function mvDraw(typing){
   mvList();
   const nm=(S.settings.mentorName||'').trim()||'Your mentor';$('#mvTitle').textContent=nm;
-  $('#mvTx').innerHTML=(MV.length?MV.map((m,i)=>m.who==='me'?`<div class="sub"><b>${m.mode==='sub'?'He said':'You'}</b>${esc(m.text)}</div>`:`<div class="b him">${esc(m.text.replace(/^LINE:.*$/gm,'').trim())}${m.lines&&m.lines.length?`<div class="lines">${m.lines.map((l,k)=>`<button data-mvl="${i}:${k}">${esc(l)}</button>`).join('')}</div>`:''}</div>`).join(''):`<div class="b sys">Nothing yet. Paste a sub's message, or ask her something.</div>`)+(typing?'<div class="b sys">typing...</div>':'');
+  $('#mvTx').innerHTML=(MV.length?MV.map((m,i)=>m.who==='me'?`<div class="sub"><b>${m.mode==='sub'?'He said':'You'}</b>${m.pics&&m.pics.length?`<div class="mvpics">${m.pics.map(u=>`<img src="${esc(u)}" alt="Picture you shared">`).join('')}</div>`:''}${esc(m.text)}</div>`:`<div class="b him">${esc(m.text.replace(/^LINE:.*$/gm,'').trim())}${m.lines&&m.lines.length?`<div class="lines">${m.lines.map((l,k)=>`<button data-mvl="${i}:${k}">${esc(l)}</button>`).join('')}</div>`:''}</div>`).join(''):`<div class="b sys">Nothing yet. Paste a sub's message, or ask her something.</div>`)+(typing?'<div class="b sys">typing...</div>':'');
   document.querySelectorAll('#mvMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mvm===mvMode));
   $('#mvIn').placeholder=mvMode==='sub'?'Paste exactly what he said':'Ask her anything, or tell her how it went: a caller, a price, a freeze, a rule';
   $('#mvTx').lastElementChild?.scrollIntoView({block:'nearest'});
 }
 async function mvSend(){
-  const v=$('#mvIn').value.trim();if(!v||mvBusy)return;
+  const v=$('#mvIn').value.trim(),pics=mvPics.list();if((!v&&!pics.length)||mvBusy)return;
+  if(pics.length&&SAM&&!HTL.seesPictures(HTL.aiCfg().model)){mvPics.note(true);return}
   if(!SAM){MV.push({who:'me',text:v,mode:mvMode},{who:'her',text:'Your mentor needs your AI connection (set it up in Personas & settings).'});$('#mvIn').value='';mvSave();return mvDraw()}
-  mvBusy=true;const ch=chNow(),myMV=MV;if(ch&&(!ch.title||ch.title==='New chat'))ch.title=v.replace(/\s+/g,' ').slice(0,42)+(v.length>42?'…':'');MV.push({who:'me',text:v,mode:mvMode});$('#mvIn').value='';mvSave();mvDraw(true);
+  mvBusy=true;const ch=chNow(),myMV=MV;if(ch&&(!ch.title||ch.title==='New chat'))ch.title=(v||'Picture').replace(/\s+/g,' ').slice(0,42)+(v.length>42?'…':'');MV.push({who:'me',text:v,mode:mvMode,...(pics.length?{pics:pics.map(x=>x.thumb)}:{})});$('#mvIn').value='';mvPics.clear();mvSave();mvDraw(true);
   const past=MV.slice(0,-1),shown=past.slice(-60),hid=past.length-shown.length;
-  const hist=(hid>0?`(${hid} earlier messages in this chat not shown)\n`:'')+shown.map(m=>{const t=m.text.length>900?m.text.slice(0,900)+'…':m.text;return m.who==='me'?(m.mode==='sub'?'A SUB SAID: ':'SHE SAID: ')+t:'YOU: '+t}).join('\n');
-  const task=mvMode==='sub'?`She's pasting what a sub said to her: "${v}"
-Talk to her in your own voice, the way you'd text her: in one or two short lines, what he's really after under the words and which kind of femdom he's in. Then give her exactly three replies she could send or say, in HER persona's voice and register, each under 15 words, each a different angle in the language of his kink. Take the money in one only if he's a money sub or the opening is really there. If his message has any heat in it, make one of the three slow and seductive. If he's someone from earlier in this chat, use what you both know about him. Put each reply alone on its own line starting with LINE:`:`She says: "${v}"
+  const hist=(hid>0?`(${hid} earlier messages in this chat not shown)\n`:'')+shown.map(m=>{const t=m.text.length>900?m.text.slice(0,900)+'…':m.text;const pn=m.pics&&m.pics.length?` [she shared ${m.pics.length} picture${m.pics.length>1?'s':''} here]`:'';return m.who==='me'?(m.mode==='sub'?'A SUB SAID: ':'SHE SAID: ')+t+pn:'YOU: '+t}).join('\n');
+  const np=pics.length,pw=np>1?np+' pictures':'a picture';
+  const task=mvMode==='sub'?(np?`She's sharing ${pw} of what a sub said to her (usually a screenshot of his messages). Read every word in ${np>1?'them':'it'} first.${v?` She adds: "${v}"`:''}`:`She's pasting what a sub said to her: "${v}"`)+`
+Talk to her in your own voice, the way you'd text her: in one or two short lines, what he's really after under the words and which kind of femdom he's in. Then give her exactly three replies she could send or say, in HER persona's voice and register, each under 15 words, each a different angle in the language of his kink. Take the money in one only if he's a money sub or the opening is really there. If his message has any heat in it, make one of the three slow and seductive. If he's someone from earlier in this chat, use what you both know about him. Put each reply alone on its own line starting with LINE:`:(v?`She says: "${v}"`:'She sends you '+pw+' without a word.')+(np?`\nShe attached ${pw}. Look closely and answer about what you actually see in ${np>1?'them':'it'}.`:'')+`
 Answer her in your own voice, the way you'd text her: honest, specific, short (two to six lines). You remember this whole chat: pick the thread back up naturally. If she's telling you how a reply landed or that she used your lines, take that in, say what worked, and carry it on from there. If a line she could say would help, put it alone on its own line starting with LINE:`;
-  try{const r=await SAM(mentorBrief()+`\n\nThis chat with her${ch&&ch.title?` ("${ch.title}")`:''}, so far:\n${hist||'(none)'}\n\n`+task,{cache:false});
+  try{const r=await SAM(mentorBrief()+`\n\nThis chat with her${ch&&ch.title?` ("${ch.title}")`:''}, so far:\n${hist||'(none)'}\n\n`+task,{cache:false,images:pics.map(x=>x.full)});
     const t=r.text.trim(),lines=[...t.matchAll(/^LINE:\s*(.+)$/gm)].map(m=>m[1].trim().replace(/^["“]|["”]$/g,''));
     myMV.push({who:'her',text:t,lines});addReps(1,[]);}
-  catch(e){myMV.push({who:'her',text:e?.code==='not_granted'?'Your mentor couldn\'t get in. Check your key in Personas & settings.':'(she didn\'t answer that one. send it again)'})}
+  catch(e){myMV.push({who:'her',text:e?.code==='not_granted'?'Your mentor couldn\'t get in. Check your key in Personas & settings.':e?.code==='no_vision'?'(she can\'t see pictures on the model you picked. Choose one marked "sees pictures" in Personas & settings, then send it again)':'(she didn\'t answer that one. send it again)'})}
   mvBusy=false;if(ch){ch.updated=Date.now();mcLocal();mcPut(ch)}if(MV===myMV)mvSave();mvDraw();
 }
 
@@ -1906,18 +1916,18 @@ Return JSON only: {"ideas":[{"kind":"<key>","cat":"<femdom category, a few words
  pcBusy=false;$('#pcGo').disabled=false;pcDrawIdeas();
 }
 async function pcCheck(){
- const v=$('#pcDraft').value.trim();if(!v||pcBusy)return;if(!SAM){$('#pcCState').textContent='This needs your AI connection (set it up in Personas & settings).';return}
+ const v=$('#pcDraft').value.trim(),pics=pcPics.list();if(!v||pcBusy)return;if(pics.length&&SAM&&!HTL.seesPictures(HTL.aiCfg().model)){pcPics.note(true);return}if(!SAM){$('#pcCState').textContent='This needs your AI connection (set it up in Personas & settings).';return}
  pcBusy=true;$('#pcCheck').disabled=true;$('#pcCState').textContent='She\'s reading it...';
  const pf=pcPf,media=$('#pcMedia').value.trim();
  try{
   const j=await SAM.json(pcBrief(pf)+`
 
-She's about to post this caption: "${v}"${media?`\nWhat goes with it: ${media}`:''}
+She's about to post this caption: "${v}"${media?`\nWhat goes with it: ${media}`:''}${pics.length?`\nShe attached ${pics.length>1?'the pictures':'the picture'} she'll post with it. Look at ${pics.length>1?'them':'it'} closely: say what the image does for the caption, and if the caption and image pull in different directions, say how to bring them together. If anything in the image would break a platform rule above, say so in risk.`:''}
 Coach it the way you coach her calls: open with what actually works, in specific words. If it's strong, say so and stop: "post it exactly like that" is a complete note. Only fix what would really cost her replies or reach, one fix, with the exact words. Then give three other captions in her voice, each a different angle, each shorter than or as short as hers. Make the tag call for this platform. If a platform rule above is at risk (a link in the post, adult media without a warning, a word that reads as selling sexual services, a banned-word risk on Loyal Fans), say so.
-Return JSON only: {"verdict":"post it|close|rework","worked":"<what works, in your voice>","fix":"<the one fix, or empty if none>","captions":["...","...","..."],"tags":"<the tag call>","risk":"<platform rule at risk, or empty>","kind":"<one key from: ${pcKindsFor(pf).filter(k=>k[0]!=='mix').map(k=>k[0]).join(', ')}>"}`,{cache:false});
+Return JSON only: {"verdict":"post it|close|rework","worked":"<what works, in your voice>","fix":"<the one fix, or empty if none>","captions":["...","...","..."],"tags":"<the tag call>","risk":"<platform rule at risk, or empty>","kind":"<one key from: ${pcKindsFor(pf).filter(k=>k[0]!=='mix').map(k=>k[0]).join(', ')}>"}`,{cache:false,images:pics.map(x=>x.full)});
   PCC={pf,text:v,media,kind:PKN[j?.kind]?j.kind:'oneliner',verdict:String(j?.verdict||'').toLowerCase(),worked:pcClean(j?.worked),fix:pcClean(j?.fix),captions:(Array.isArray(j?.captions)?j.captions:[]).map(pcClean).filter(Boolean).slice(0,3),tags:pcClean(j?.tags),risk:pcClean(j?.risk)};
   $('#pcCState').textContent='';addReps(1,[]);
- }catch(e){$('#pcCState').textContent=e?.code==='not_granted'?'Your AI provider turned that down. Check your key in Personas & settings.':'She didn\'t answer that one. Try again.'}
+ }catch(e){$('#pcCState').textContent=e?.code==='not_granted'?'Your AI provider turned that down. Check your key in Personas & settings.':e?.code==='no_vision'?'The model you picked can\'t see pictures. Choose one marked "sees pictures" in Personas & settings.':'She didn\'t answer that one. Try again.'}
  pcBusy=false;$('#pcCheck').disabled=false;pcDrawCheck();
 }
 const pcEv=b=>`<span class="ev ${esc(b)}">${esc(b)}</span>`;
@@ -2079,7 +2089,7 @@ if(window.claude?.use){
   claude.use('sample').then(s=>{SAM=s}).catch(()=>{});
   claude.use('dictation').then(d=>{if(!d)return;DIC=d;document.querySelectorAll('.mic').forEach(b=>b.classList.remove('hide'));
     d.onPartial(({text})=>{if(micTarget){micTarget.partial.textContent=text;if(micTarget.ta.id==='cAns')firstWord()}});
-    d.onFinal(({text})=>{if(!micTarget)return;const ta=micTarget.ta;ta.value=(ta.value?ta.value.replace(/\s*$/,' '):'')+text;micTarget.partial.textContent=''});
+    d.onFinal(({text})=>{if(!micTarget)return;const ta=micTarget.ta;ta.value=(ta.value?ta.value.replace(/\s*$/,' '):'')+text;micTarget.partial.textContent='';try{ta.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}});
     d.onState(({state})=>{listening=state==='listening';document.querySelectorAll('.mic').forEach(b=>{const on=listening&&b===micBtn;b.classList.toggle('live',on);b.querySelector('span').textContent=on?'Listening... tap to stop':'Speak it'})});
   }).catch(()=>{});
 }
@@ -2139,7 +2149,7 @@ document.addEventListener('change',async e=>{
 const AIF={aiOr:'orKey',aiAzE:'azEndpoint',aiAzK:'azKey',aiAzD:'azDeps',aiFlK:'flKey',aiFlM:'flModels',aiFlX:'flMax',aiTkK:'tkKey',aiTkM:'tkModels'};
 function aiForm(){const c=Object.assign({},HTL.aiCfg());Object.entries(AIF).forEach(([el,k])=>{c[k]=$('#'+el).value});c.temp=+$('#aiTemp').value;c.model=$('#aiModel').value||c.model;return c}
 function aiFillModels(c){const sel=$('#aiModel'),list=HTL.aiModels(c),want=c.model||'openai/gpt-4o-2024-11-20';const groups={};list.forEach(m=>{(groups[m.group]=groups[m.group]||[]).push(m)});
-  sel.innerHTML=Object.entries(groups).map(([g,ms])=>`<optgroup label="${esc(g)}">${ms.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}${m.ready?'':' (add the OpenRouter key)'}</option>`).join('')}</optgroup>`).join('');
+  sel.innerHTML=Object.entries(groups).map(([g,ms])=>`<optgroup label="${esc(g)}">${ms.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}${m.vision?' · sees pictures':''}${m.ready?'':' (add the OpenRouter key)'}</option>`).join('')}</optgroup>`).join('');
   if(!list.some(m=>m.id===want)){const o=document.createElement('option');o.value=want;o.textContent=want.replace(/^[a-z]+:/,'')+' (its key or name is missing)';sel.prepend(o)}
   sel.value=want}
 function aiDraw(){const c=HTL.aiCfg();Object.entries(AIF).forEach(([el,k])=>{const n=$('#'+el);if(document.activeElement!==n)n.value=c[k]!=null?c[k]:(el==='aiFlX'?4000:'')});
@@ -2148,7 +2158,7 @@ function aiDraw(){const c=HTL.aiCfg();Object.entries(AIF).forEach(([el,k])=>{con
 ['aiAzE','aiAzK','aiAzD','aiFlK','aiFlM','aiTkK','aiTkM','aiOr'].forEach(id=>$('#'+id).addEventListener('change',()=>aiFillModels(aiForm())));
 $('#aiFlX').oninput=()=>{$('#aiFlXV').textContent=$('#aiFlX').value};
 $('#aiTemp').oninput=()=>{$('#aiTempV').textContent=(+$('#aiTemp').value).toFixed(3)};
-$('#aiModel').onchange=()=>{const c=aiForm();HTL.aiSave(c);SAM=HTL.aiReady()?HTL.makeSample():null;aiDraw()};
+$('#aiModel').onchange=()=>{const c=aiForm();HTL.aiSave(c);SAM=HTL.aiReady()?HTL.makeSample():null;aiDraw();try{mvPics.note();pcPics.note()}catch(e){}};
 $('#aiSave').onclick=async()=>{const c=aiForm(),st=$('#aiState');
   if(c.azEndpoint&&!/^https:\/\//.test(c.azEndpoint)){st.textContent='The Azure endpoint should start with https://';return $('#aiAzE').focus()}
   HTL.aiSave(c);aiFillModels(c);
@@ -2166,6 +2176,34 @@ $('#bkLoad').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const st=$('#bkState');st.textContent='Restoring...';
   try{const r=await HTL.importAll(f);st.textContent='Restored'+(r.recs?` with ${r.recs} recording${r.recs===1?'':'s'}`:'')+'. Reloading...';setTimeout(()=>location.reload(),900)}
   catch(err){st.textContent=err?.message||'That file couldn\'t be read.'}e.target.value=''};
+
+// ---------- pictures for the mentor ----------
+function picPicker(btnSel,fileSel,boxSel,noteSel,max){let L=[];const box=$(boxSel),note=$(noteSel);
+  const draw=()=>{box.classList.toggle('hide',!L.length);box.innerHTML=L.map((x,i)=>`<div class="pic"><img src="${esc(x.thumb)}" alt="Picture to send"><button type="button" data-rm="${i}" aria-label="Remove this picture">×</button></div>`).join('');api.note(false)};
+  const api={list:()=>L.slice(),clear(){L=[];draw()},note(force){const m=HTL.aiCfg().model||'';const can=HTL.seesPictures(m);const show=L.length&&!can;note.classList.toggle('hide',!show);if(show){const nm=(HTL.aiModels().find(x=>x.id===m)||{}).name||m.replace(/^[a-z]+:/,'')||'no model';note.textContent=`Your model (${nm}) can't see pictures. In Personas & settings, AI connection, pick one marked "sees pictures", like GPT-4o, then send.`;if(force)note.scrollIntoView({block:'nearest'})}}};
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){L.splice(+b.dataset.rm,1);draw()}});
+  $(btnSel).onclick=()=>$(fileSel).click();
+  $(fileSel).onchange=async e=>{const fs=[...e.target.files].slice(0,Math.max(0,max-L.length));e.target.value='';
+    for(const f of fs){try{L.push({full:await HTL.shrinkImage(f,1600,.85),thumb:await HTL.shrinkImage(f,320,.7)})}catch(err){note.classList.remove('hide');note.textContent=err.message}}draw()};
+  return api}
+const mvPics=picPicker('#mvPic','#mvFile','#mvPics','#mvPicNote',4),pcPics=picPicker('#pcPic','#pcFile','#pcPics','#pcPicNote',4);
+
+// ---------- speak into any box ----------
+// A small mic shows under whatever box you're typing in. It uses the same speech engine as Speak it.
+const FM=document.createElement('div');FM.className='fmic hide';FM.innerHTML=`<button type="button" class="mic" aria-label="Speak into this box"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg><span>Speak it</span></button><div class="fmp"></div>`;document.body.appendChild(FM);
+const fmBtn=FM.querySelector('button'),fmPart=FM.querySelector('.fmp');let fmField=null,fmHooked=false;
+const FM_SKIP=new Set(['cAns','gmAns','lAns','qAns','aiAzE','aiAzD','aiFlM','aiTkM']);
+function fmOk(el){if(!el||!DIC||FM_SKIP.has(el.id))return false;if(el.tagName==='TEXTAREA')return !el.readOnly;if(el.tagName==='INPUT'){const t=(el.getAttribute('type')||'text').toLowerCase();return (t==='text'||t==='search')&&!el.readOnly}return false}
+function fmHide(){if(listening&&micBtn===fmBtn)return;fmField=null;FM.classList.add('hide')}
+function fmPlace(){if(!fmField)return;if(!document.body.contains(fmField)||!fmField.offsetParent){if(listening&&micBtn===fmBtn)stopMic();return fmHide()}
+  FM.classList.remove('hide');const r=fmField.getBoundingClientRect(),w=FM.offsetWidth,vw=document.documentElement.clientWidth;
+  FM.style.top=(r.bottom+window.scrollY+6)+'px';FM.style.left=Math.max(window.scrollX+8,Math.min(r.right+window.scrollX-w,window.scrollX+vw-w-8))+'px'}
+document.addEventListener('focusin',e=>{if(!fmOk(e.target))return;if(listening&&micBtn===fmBtn&&fmField!==e.target)stopMic();fmField=e.target;fmPlace()});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(fmOk(document.activeElement))return;fmHide()},200));
+fmBtn.addEventListener('pointerdown',e=>e.preventDefault());fmBtn.addEventListener('mousedown',e=>e.preventDefault());
+fmBtn.onclick=()=>{if(!fmField||!DIC)return;if(!fmHooked){fmHooked=true;DIC.onState(()=>setTimeout(()=>{fmPlace();if(!listening&&document.activeElement!==fmField)fmHide()},250))}micClick(fmField,fmBtn,fmPart)};
+addEventListener('resize',fmPlace);addEventListener('scroll',fmPlace,{passive:true});if(window.visualViewport)visualViewport.addEventListener('resize',fmPlace);
+document.addEventListener('input',e=>{if(e.target===fmField)fmPlace()});
 recBar();aiDraw();
 }
 </script>

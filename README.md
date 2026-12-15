@@ -8,11 +8,14 @@ Open it at **https://tee818.github.io/hold-the-line/** and add it to your home s
 
 - Every screen, persona and mode from the Claude version, with the same look.
 - **Record this call** on a call or a live shift. You get the audio back, plus a transcript of what callers said, what you said out loud and what you sent, on the new **Recordings** screen.
+- **Speak it** into any box: tap a box and a mic button appears under it. If it doesn't show in your browser, your keyboard's own mic still works.
 - Everything saves on your phone. **Personas & settings → Backup** makes a file you can keep or move to another device.
 
 ## What needs one setup step
 
 The callers who answer you, the mentor and the post writer need an AI model. They use your own keys the way Bloodink does (OpenRouter, plus Azure, Featherless or Tinker if you like), typed into **Personas & settings → AI connection** and kept on your phone only. [SETUP.md](SETUP.md) has the steps.
+
+With a model marked "sees pictures", you can **Add a picture** in the mentor chat (a screenshot of a sub's message, say) and **Add the photo** in Check my post, and she reads them.
 
 Until that's done, the app tells you the mentor needs setup and everything else keeps working.
 

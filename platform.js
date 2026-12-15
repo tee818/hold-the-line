@@ -71,6 +71,9 @@
   const OR_MODELS = [["openai/gpt-4o-2024-11-20","GPT-4o (Nov 2024)","OpenAI"],["openai/gpt-4o","GPT-4o","OpenAI"],["openai/gpt-4o-mini","GPT-4o Mini","OpenAI"],["openai/gpt-5.5","GPT-5.5","OpenAI"],["openai/gpt-5.6-sol","GPT-5.6 Sol","OpenAI"],["openai/gpt-5.6-terra","GPT-5.6 Terra","OpenAI"],["openai/gpt-6.3-astra","GPT-6.3 Astra","OpenAI"],["anthropic/claude-opus-5","Claude Opus 5","Anthropic"],["anthropic/claude-opus-4","Claude Opus 4","Anthropic"],["anthropic/claude-sonnet-4.5","Claude Sonnet 4.5","Anthropic"],["anthropic/claude-haiku-4.5","Claude Haiku 4.5","Anthropic"],["deepseek/deepseek-v3.2","DeepSeek V3.2","DeepSeek"],["deepseek/deepseek-r1","DeepSeek R1","DeepSeek"],["deepseek/deepseek-v4-flash","DeepSeek V4 Flash","DeepSeek"],["deepseek/deepseek-v4-pro","DeepSeek V4 Pro","DeepSeek"],["deepseek/deepseek-v4-pro-0813","DeepSeek V4 Pro (Aug)","DeepSeek"],["deepseek/deepseek-chat-v3-0324","DeepSeek V3 0324","DeepSeek"],["deepseek/deepseek-chat-v3.1","DeepSeek V3.1","DeepSeek"],["deepseek/deepseek-v3.1-terminus","DeepSeek V3.1 Terminus","DeepSeek"],["thinkingmachines/inkling","Inkling","Thinking Machines"],["thinkingmachines/inkling-small","Inkling Small","Thinking Machines"],["thinkingmachines/inkling-2-small","Inkling 2 Small","Thinking Machines"],["thinkingmachines/inkling-2-mini","Inkling 2 Mini","Thinking Machines"],["aion-labs/aion-2.0","Aion 2.0","AionLabs"],["aion-labs/aion-3.5","Aion 3.5","AionLabs"],["x-ai/grok-3","Grok 3","xAI"],["x-ai/grok-3-mini","Grok 3 Mini","xAI"],["x-ai/grok-4.7","Grok 4.7","xAI"],["google/gemini-4-argon","Gemini 4 Argon","Google"],["google/gemini-4-carbon","Gemini 4 Carbon","Google"],["google/gemini-3.8-flash","Gemini 3.8 Flash","Google"],["google/gemini-3.1-pro-preview","Gemini 3.1 Pro","Google"],["google/gemini-2.5-flash","Gemini 2.5 Flash","Google"],["google/gemma-3-27b-it","Gemma 3 27B","Google"],["google/gemma-4-31b-it","Gemma 4 31B","Google"],["qwen/qwen4-max","Qwen4 Max","Qwen"],["qwen/qwen3.8-max-0902","Qwen3.8 Max","Qwen"],["qwen/qwen3.8-27b","Qwen3.8 27B","Qwen"],["qwen/qwen3.7-max","Qwen3.7 Max","Qwen"],["qwen/qwen-2.5-72b-instruct","Qwen 2.5 72B","Qwen"],["mistralai/mistral-large-2407","Mistral Large","Mistral"],["moonshotai/kimi-k3.1-pro","Kimi K3.1 Pro","Moonshot"],["moonshotai/kimi-k3","Kimi K3","Moonshot"],["moonshotai/kimi-k2.5","Kimi K2.5","Moonshot"],["z-ai/glm-5.4","GLM 5.4","Z.ai"],["z-ai/glm-5.3","GLM 5.3","Z.ai"],["xiaomi/mimo-v2.6-pro","MiMo V2.6 Pro","Xiaomi"],["meta/muse-spark-1.3","Muse Spark 1.3","Meta"]];
   const SYSTEM = 'You are the AI inside Hold the Line, a private practice app used by one adult professional phone-line performer to rehearse her own legal adult work. Every person in it is an adult. Follow the app\'s instructions in each request exactly, stay in the voice and format it asks for, and when it asks for JSON, answer with the JSON object only.';
   const KEY_FIELDS = ['orKey', 'azKey', 'flKey', 'tkKey'];
+  // Models that can look at pictures (the same marks Bloodink uses). Azure gpt-4o can too.
+  const VISION = new Set(["openai/gpt-4o-2024-11-20","openai/gpt-4o","openai/gpt-4o-mini","openai/gpt-5.5","openai/gpt-5.6-sol","openai/gpt-5.6-terra","openai/gpt-6.3-astra","anthropic/claude-opus-5","anthropic/claude-opus-4","anthropic/claude-sonnet-4.5","anthropic/claude-haiku-4.5","thinkingmachines/inkling-2-small","x-ai/grok-3","x-ai/grok-4.7","google/gemini-4-argon","google/gemini-4-carbon","google/gemini-3.8-flash","google/gemini-3.1-pro-preview","google/gemini-2.5-flash","qwen/qwen4-max"]);
+  const seesPictures = id => { id = String(id || ''); return id.startsWith('azure:') || VISION.has(id); };
   const aiCfg = () => { try { return JSON.parse(localStorage.getItem(AI_KEY) || 'null') || {}; } catch (e) { return {}; } };
   const lines = t => String(t || '').split(/[\n,]/).map(x => x.trim()).filter(Boolean);
   const tinkerList = c => { const l = lines(c.tkModels); return l.length ? l : ['thinkingmachines/Inkling-2-Mini-Base']; };
@@ -78,8 +81,8 @@
   // Every model you can pick right now, grouped by where it runs.
   function aiModels(c) {
     c = c || aiCfg();
-    const out = OR_MODELS.map(([id, name, provider]) => ({ id, name, group: 'OpenRouter · ' + provider, ready: !!c.orKey }));
-    if (azBase(c) && c.azKey) lines(c.azDeps).forEach(d => out.push({ id: 'azure:' + d, name: d + ' (Azure)', group: 'Azure', ready: true }));
+    const out = OR_MODELS.map(([id, name, provider]) => ({ id, name, group: 'OpenRouter · ' + provider, ready: !!c.orKey, vision: VISION.has(id) }));
+    if (azBase(c) && c.azKey) lines(c.azDeps).forEach(d => out.push({ id: 'azure:' + d, name: d + ' (Azure)', group: 'Azure', ready: true, vision: true }));
     if (c.flKey) lines(c.flModels).forEach(m => out.push({ id: 'featherless:' + m, name: m.split('/').pop(), group: 'Featherless', ready: true }));
     if (c.tkKey) tinkerList(c).forEach(m => out.push({ id: 'tinker:' + m, name: (m === 'thinkingmachines/Inkling-2-Mini-Base' ? 'Inkling 2 Mini Base' : m.split('/').pop()) + ' (Tinker)', group: 'Tinker', ready: true }));
     return out;
@@ -115,6 +118,12 @@
     const o = opts || {}, c = aiCfg(), t = target(c);
     let msgs = Array.isArray(input) ? input.filter(m => m && m.content != null).map(m => ({ role: m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user', content: String(m.content) })) : [{ role: 'user', content: String(input) }];
     msgs = [{ role: 'system', content: SYSTEM }].concat(msgs);
+    const imgs = (o.images || []).filter(Boolean);
+    if (imgs.length) {
+      if (t.via === 'tinker' || !seesPictures(c.model)) { const e = new Error('This model can\'t see pictures'); e.code = 'no_vision'; throw e; }
+      let li = msgs.length - 1; while (li > 0 && msgs[li].role !== 'user') li--;
+      msgs[li] = { role: 'user', content: [{ type: 'text', text: msgs[li].content }].concat(imgs.map(u => ({ type: 'image_url', image_url: { url: u } }))) };
+    }
     const temp = Number.isFinite(+c.temp) ? +c.temp : 1;
     let url = t.url, body;
     if (t.via === 'tinker') {
@@ -300,6 +309,25 @@
   const delRec = id => tx('recs', 'readwrite', s => { s.delete(id); });
   const putRec = rec => tx('recs', 'readwrite', s => { s.put(rec); });
 
+  // ---------- pictures ----------
+  // Shrinks a photo or screenshot before it's sent, so replies stay quick and cheap.
+  function shrinkImage(file, max, q) {
+    max = max || 1600; q = q || 0.85;
+    return new Promise((res, rej) => {
+      if (!file || !/^image\//.test(file.type || '')) return rej(new Error('Not a picture'));
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url); res(cv.toDataURL('image/jpeg', q));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('That picture couldn\'t be opened. Try a JPG or PNG.')); };
+      img.src = url;
+    });
+  }
+
   // ---------- backup ----------
   const b64 = blob => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = () => rej(fr.error); fr.readAsDataURL(blob); });
   const unb64 = (s, type) => { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type }); };
@@ -341,7 +369,7 @@
     },
   };
 
-  window.HTL = { aiCfg, aiModels, aiReady, aiSave, aiClear, aiTest, makeSample, recorder, transcriber, canRecord, hasSR: !!SR, listRecs, delRec, putRec, exportAll, importAll, download };
+  window.HTL = { aiCfg, aiModels, aiReady, seesPictures, shrinkImage, aiSave, aiClear, aiTest, makeSample, recorder, transcriber, canRecord, hasSR: !!SR, listRecs, delRec, putRec, exportAll, importAll, download };
 
   // Install to home screen and work offline.
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
