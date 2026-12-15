@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hold the Line">
-<script src="platform.js"></script>
+<script src="platform.js?v=5"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500;1,6..96,600&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
@@ -508,6 +508,7 @@ label.fl{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15
 @keyframes bob{50%{transform:translateY(-5px) rotate(-1.5deg)}}
 .mvwho{display:flex;align-items:center;gap:12px}.mvav{width:64px;height:auto;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
 body,.b,.sub,.rtx,.txt,.t,.alt,.pi,.idea,.tp,p,li{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.micerr{color:var(--acc)!important;font-style:normal!important;font-size:14px}
 .cprow{display:flex;justify-content:flex-end;margin-top:6px}
 .cpb,.lnb button{min-height:32px;padding:0 12px;font-size:13px;border:1.5px solid var(--line);background:var(--bg);font-family:Figtree,sans-serif;font-style:normal;font-weight:600}
 .mvtx .ln{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 10px 8px 12px;font-family:"Bodoni Moda",serif;font-style:italic}
@@ -1771,10 +1772,18 @@ function savePersona(){const name=$('#peName').value.trim();if(!name)return $('#
 
 // ---------- mic ----------
 function stopMic(){if(DIC&&listening)DIC.stop().catch(()=>{})}
+const MICMSG={
+  'not-allowed':"The microphone is blocked for this page. Allow it in your browser's settings for this site, or tap the mic on your keyboard instead.",
+  'service-not-allowed':"Speech typing is switched off here. On iPhone, turn on Dictation in Settings, General, Keyboard, or open the app in Safari. Your keyboard's mic works too.",
+  'no-speech':"I didn't catch anything. Tap Speak it and talk a little closer to the phone.",
+  'audio-capture':"No microphone was found. Check that nothing else is using it, then try again.",
+  'network':"Speech typing needs an internet connection. Try again once you're online, or use your keyboard's mic.",
+  'nosr':"This browser can't turn speech into text. Tap the mic on your keyboard instead, it types straight into the box."};
+function micSay(el,code){if(!el)return;const m=MICMSG[code]||"Speech typing stopped. Tap Speak it to try again, or use your keyboard's mic.";el.textContent=m;el.classList.add('micerr');clearTimeout(el._mt);el._mt=setTimeout(()=>{if(el.textContent===m){el.textContent='';el.classList.remove('micerr')}},9000)}
 function micClick(ta,btn,partial){
-  if(!DIC)return;if(listening){DIC.stop().catch(()=>{});return}
-  micTarget={ta,partial};micBtn=btn;
-  DIC.start().catch(e=>{if(e?.code==='not_granted'){DIC=null;document.querySelectorAll('.mic').forEach(b=>b.classList.add('hide'))}});
+  if(!DIC){micSay(partial,'nosr');return}if(listening){DIC.stop().catch(()=>{});return}
+  const v=ta.value||'';micTarget={ta,partial,base:v&&!/\s$/.test(v)?v+' ':v,got:false};micBtn=btn;partial.textContent='';partial.classList.remove('micerr');
+  DIC.start().catch(e=>{const c=e?.code==='not_granted'?(navigator.standalone?'service-not-allowed':'not-allowed'):e?.code;if(c!=='no_start'||!partial.textContent)micSay(partial,c)});
 }
 
 // ---------- post coach: X and Loyal Fans ----------
@@ -2104,8 +2113,9 @@ if(window.claude?.use){
   claude.use('tts').then(t=>{TTS=t;renderSet();if(t)t.onState(({state})=>duck(state==='speaking'))}).catch(()=>{});
   claude.use('sample').then(s=>{SAM=s}).catch(()=>{});
   claude.use('dictation').then(d=>{if(!d)return;DIC=d;document.querySelectorAll('.mic').forEach(b=>b.classList.remove('hide'));
-    d.onPartial(({text})=>{if(micTarget){micTarget.partial.textContent=text;if(micTarget.ta.id==='cAns')firstWord()}});
-    d.onFinal(({text})=>{if(!micTarget)return;const ta=micTarget.ta;ta.value=(ta.value?ta.value.replace(/\s*$/,' '):'')+text;micTarget.partial.textContent='';try{ta.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}});
+    // words land in the box itself as you talk, and stay there when you stop
+    d.onLive(({text})=>{if(!micTarget||!text)return;const ta=micTarget.ta;micTarget.got=true;ta.value=micTarget.base+text;if(micTarget.partial.classList.contains('micerr')){micTarget.partial.textContent='';micTarget.partial.classList.remove('micerr')}try{ta.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}if(ta.id==='cAns')firstWord()});
+    d.onError(({code,started})=>{if(!micTarget)return;if(code==='aborted')return;if(code==='no-speech'&&micTarget.got)return;if(started||code!=='not-allowed')micSay(micTarget.partial,code==='not-allowed'&&navigator.standalone?'service-not-allowed':code)});
     d.onState(({state})=>{listening=state==='listening';document.querySelectorAll('.mic').forEach(b=>{const on=listening&&b===micBtn;b.classList.toggle('live',on);b.querySelector('span').textContent=on?'Listening... tap to stop':'Speak it'})});
   }).catch(()=>{});
 }

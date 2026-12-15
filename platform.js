@@ -182,20 +182,34 @@
   // "Speak it" buttons: the same shape the app used inside Claude.
   function makeDictation() {
     if (!SR) return null;
-    const cbs = { partial: [], final: [], state: [] };
+    const cbs = { partial: [], final: [], state: [], live: [], error: [] };
     const emit = (k, v) => cbs[k].forEach(f => { try { f(v); } catch (e) {} });
     let rec = null;
     const D = {
       onPartial: f => cbs.partial.push(f),
       onFinal: f => cbs.final.push(f),
       onState: f => cbs.state.push(f),
+      onLive: f => cbs.live.push(f),
+      onError: f => cbs.error.push(f),
       start() {
         return new Promise((resolve, reject) => {
           transcriber.pause();
           try { rec && rec.abort(); } catch (e) {}
           rec = newRec(); voiceIn.owner = 'dict'; voiceIn.rec = rec;
-          rec.onstart = () => { emit('state', { state: 'listening' }); resolve(); };
+          let started = false, seen = 0;
+          rec.onstart = () => { started = true; emit('state', { state: 'listening' }); resolve(); };
           rec.onresult = ev => {
+            // Everything heard since you tapped, rebuilt from every result each time.
+            // iPhones keep resending one growing result and some Android phones repeat earlier
+            // results, so a result that just extends the one before replaces it.
+            const out = [];
+            for (let i = 0; i < ev.results.length; i++) {
+              const t = (ev.results[i][0] && ev.results[i][0].transcript || '').trim();
+              if (!t) continue;
+              const prev = out[out.length - 1];
+              if (prev && t.toLowerCase().startsWith(prev.toLowerCase())) out[out.length - 1] = t; else out.push(t);
+            }
+            emit('live', { text: out.join(' ') });
             let interim = '';
             for (let i = ev.resultIndex; i < ev.results.length; i++) {
               const res = ev.results[i];
@@ -205,14 +219,18 @@
             emit('partial', { text: interim });
           };
           rec.onerror = ev => {
-            if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { const e = new Error('mic'); e.code = 'not_granted'; reject(e); }
+            const code = ev.error || 'unknown';
+            emit('error', { code, started });
+            if (!started) { const e = new Error('mic'); e.code = (code === 'not-allowed' || code === 'service-not-allowed') ? 'not_granted' : code; reject(e); }
           };
           rec.onend = () => {
             if (voiceIn.rec === rec) { voiceIn.owner = null; voiceIn.rec = null; }
             rec = null; emit('partial', { text: '' }); emit('state', { state: 'idle' });
             transcriber.resume();
+            if (!started) { const e = new Error('mic'); e.code = 'no_start'; reject(e); }
           };
-          try { rec.start(); } catch (e) { reject(e); }
+          // a mic that was just let go can still be closing; give it a moment and try once more
+          try { rec.start(); } catch (e) { const r2 = rec; setTimeout(() => { try { r2.start(); } catch (e2) { reject(e2); } }, 350); }
         });
       },
       stop() { try { rec && rec.stop(); } catch (e) {} return Promise.resolve(); },
