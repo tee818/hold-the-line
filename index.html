@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hold the Line">
-<script src="platform.js?v=6"></script>
+<script src="platform.js?v=7"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500;1,6..96,600&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
@@ -2391,7 +2391,7 @@ Answer with JSON only: {"heard":"one short line of what you understood: his name
 $('#cpCopy').onclick=e=>copy($('#cpOut').value,e.currentTarget);
 // her own script, on its own model
 function modelList(){const sel=$('#cpModel'),c=HTL.aiCfg(),list=HTL.aiModels(c).filter(m=>m.ready),cur=ls('htl_cp_model')||'';const groups={};list.forEach(m=>{(groups[m.group]=groups[m.group]||[]).push(m)});
-  sel.innerHTML=`<option value="">Same as the app (${esc((list.find(m=>m.id===c.model)||{name:c.model||'none set'}).name)})</option>`+Object.entries(groups).map(([g,ms])=>`<optgroup label="${esc(g)}">${ms.map(m=>`<option value="${esc(m.id)}"${m.id===cur?' selected':''}>${esc(m.name)}${m.nsfw?' · NSFW':''}</option>`).join('')}</optgroup>`).join('');
+  sel.innerHTML=`<option value="">Same as the app (${esc((list.find(m=>m.id===c.model)||{name:c.model||'none set'}).name)})</option>`+Object.entries(groups).map(([g,ms])=>`<optgroup label="${esc(g)}">${ms.map(m=>`<option value="${esc(m.id)}"${m.id===cur?' selected':''}>${esc(m.name)}</option>`).join('')}</optgroup>`).join('');
   if(cur&&!list.some(m=>m.id===cur))sel.value=''}
 $('#cpModel').onchange=e=>ls('htl_cp_model',e.target.value||'');
 $('#cpWrite').onclick=async()=>{if(busyB||!ready())return;const b=$('#cpWrite'),h=$('#cpWHeard'),mdl=ls('htl_cp_model')||'';
