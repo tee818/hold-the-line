@@ -121,6 +121,12 @@
     const o = opts || {}, c0 = aiCfg(), c = o.model ? Object.assign({}, c0, { model: o.model }) : c0, t = target(c);
     let msgs = Array.isArray(input) ? input.filter(m => m && m.content != null).map(m => ({ role: m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user', content: String(m.content) })) : [{ role: 'user', content: String(input) }];
     msgs = [{ role: 'system', content: SYSTEM }].concat(msgs);
+    if (t.via === 'featherless') {
+      const sys = msgs.filter(m => m.role === 'system').map(m => m.content).join('\n\n'), rest = msgs.filter(m => m.role !== 'system');
+      const fi = rest.findIndex(m => m.role === 'user');
+      if (fi >= 0) rest[fi] = { role: 'user', content: sys + '\n\n' + rest[fi].content }; else rest.unshift({ role: 'user', content: sys });
+      msgs = rest;
+    }
     const imgs = (o.images || []).filter(Boolean);
     if (imgs.length) {
       if (t.via === 'tinker' || !seesPictures(c.model)) { const e = new Error('This model can\'t see pictures'); e.code = 'no_vision'; throw e; }
@@ -140,7 +146,7 @@
     try { r = await fetch(url, { method: 'POST', headers: t.headers, body: JSON.stringify(body), signal: o.signal }); }
     catch (e) {
       if (e && e.name === 'AbortError') throw e;
-      const er = new Error('Couldn\'t reach ' + t.name + (t.via === 'azure' ? '. Check the endpoint address.' : t.via === 'tinker' ? '. Tinker may not take calls straight from a web page.' : '.')); er.code = 'offline'; throw er;
+      const er = new Error('Couldn\'t reach ' + t.name + (t.via === 'azure' ? '. Check the endpoint address.' : t.via === 'tinker' ? '. Tinker may not take calls straight from a web page.' : t.via === 'featherless' ? ' from this phone. Check your connection and try again.' : '.')); er.code = 'offline'; throw er;
     }
     const raw = await r.text();
     let j = {}; try { j = JSON.parse(raw); } catch (e) {}
@@ -148,12 +154,13 @@
       let m = j.error && (j.error.message || j.error) || j.detail || j.message || raw.slice(0, 200);
       if (typeof m !== 'string') m = JSON.stringify(m);
       const e = new Error(t.name + ' said (' + r.status + '): ' + (m || 'no details'));
-      e.code = (r.status === 401 || r.status === 403) ? 'not_granted' : r.status === 429 ? 'rate_limited' : r.status === 402 ? 'no_credit' : 'http_' + r.status;
+      e.code = (r.status === 401 || r.status === 403) ? 'not_granted' : r.status === 429 ? 'rate_limited' : r.status === 402 ? 'no_credit' : r.status === 404 ? 'no_model' : (r.status === 502 || r.status === 503 || r.status === 504) ? 'waking' : 'http_' + r.status;
+      e.provider = t.name; e.model = t.model;
       e.status = r.status; throw e;
     }
     const ch = (j.choices && j.choices[0]) || {};
     const text = t.via === 'tinker' ? String(ch.text || '') : String((ch.message && ch.message.content) || '');
-    return { text: text.trim() };
+    return { text: text.trim(), thought: !!(ch.message && (ch.message.reasoning_content || ch.message.reasoning)), cut: ch.finish_reason === 'length', provider: t.name };
   }
   function parseJson(t) {
     t = String(t || '').trim().replace(/<think>[\s\S]*?<\/think>/gi, '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
@@ -162,9 +169,17 @@
     if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1));
     throw new Error('Not JSON');
   }
-  const stripThink = t => String(t || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  const stripThink = t => String(t || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/i, '').trim();
   function makeSample() {
-    const SAM = async (input, opts) => { const j = await aiCall(input, opts); return { text: stripThink(j.text) }; };
+    const SAM = async (input, opts) => {
+      const j = await aiCall(input, opts), text = stripThink(j.text);
+      if (!text) {
+        const thought = j.thought || /<think>/i.test(j.text || '');
+        const e = new Error(thought ? 'The model spent its whole answer thinking and sent no words' : 'The model sent back an empty answer');
+        e.code = thought ? 'think_only' : 'empty'; e.provider = j.provider; throw e;
+      }
+      return { text };
+    };
     SAM.json = async (input, opts) => { const j = await aiCall(input, Object.assign({}, opts, { json: true })); return parseJson(j.text); };
     return SAM;
   }

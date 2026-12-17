@@ -137,8 +137,8 @@ body.cpon{overflow:hidden}
 .cpt{flex-wrap:nowrap;position:sticky;top:0;z-index:4;background:rgba(20,4,12,.97);padding:6px 0;margin:-6px 0 0}
 .cpt h2{font-size:24px}
 .cpmode{display:grid;gap:6px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16)}
-#cpMode button{min-height:48px;font-size:17px;padding:0 18px;border-color:rgba(255,255,255,.35)}
-#cpMode button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+#cpMode button,#cpHiStyle button{min-height:48px;font-size:17px;padding:0 18px;border-color:rgba(255,255,255,.35)}
+#cpMode button[aria-pressed=true],#cpHiStyle button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .cphome{min-height:52px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-size:19px;font-weight:800;flex:0 0 auto}
 .cptabs{top:64px!important}
 #cp textarea,#cp .stview,#cp .cpwarn,#cp .cpmodel{scroll-margin-top:140px}
@@ -263,6 +263,8 @@ select option:checked{background-color:#ff3d7f!important;color:#fff!important}
     </section>
 
     <section data-tab="hi" class="cpcard cpF" id="cpHi" aria-label="Greeting">
+      <div class="cpsub" style="margin:0;font-weight:700;color:#fff">How she picks up <span style="font-weight:400;color:#f3b6c7">(tap one or more, mixes with her mode)</span></div>
+      <div class="hivibe" id="cpHiStyle" role="group" aria-label="How she picks up"><button type="button" data-hs="seductive">Seductive</button><button type="button" data-hs="sleepy">Slow &amp; sleepy</button><button type="button" data-hs="amused">Amused</button><button type="button" data-hs="busy">Cold &amp; busy</button><button type="button" data-hs="knowing">Knowing</button></div>
       <button type="button" class="cpbig hiroll" id="cpHiRoll">Roll a hello</button>
       <div class="stview hide" id="cpHiView"><small id="cpHiLbl">Your first two minutes</small><div class="hibeats" id="cpHiText"></div></div>
       <div class="strow hide" id="cpHiBtns"><button type="button" class="cpbig" id="cpHiAgain">Roll again</button><button type="button" class="cpbig stcopy" id="cpHiCopy">Copy</button></div>
@@ -2587,7 +2589,7 @@ ${f.txt}
 Answer with JSON only: {"heard":"one short line of what you understood: his name, the kinks, the session and length","prompt":"the full prompt, ready to paste"}`;
   try{const j=await SAM.json(ask,{cache:false,model:ls('htl_cp_pmodel')||undefined});const pr=String(j.prompt||'').trim();if(!pr)throw new Error('empty');
     showOut('#cpOut','#cpCopy',pr);h.textContent=j.heard?'She heard: '+String(j.heard):'';h.classList.toggle('hide',!j.heard);hist('prompt',pr)}
-  catch(e){showOut('#cpOut','#cpCopy',localPrompt());h.textContent=(e?.code==='no_credit'?'Your AI account is out of credit':e?.code==='not_granted'?'The provider turned your key down':'Your mentor didn\'t answer that time')+', so this one is built straight from your notes. It still works in Grok.';h.classList.remove('hide');hist('prompt',$('#cpOut').value)}
+  catch(e){showOut('#cpOut','#cpCopy',localPrompt());h.textContent=errLine(e)+' Meanwhile this one is built straight from your notes, and it still works in Grok.';h.classList.remove('hide');hist('prompt',$('#cpOut').value)}
   finally{busyA=false;b.textContent='Make the prompt again'}};
 $('#cpCopy').onclick=e=>copy($('#cpOut').value,e.currentTarget);
 // her own script, on its own model
@@ -2631,7 +2633,17 @@ ${realVoice(8)}`}
 async function writeLong(m,mdl,cont,prev,onPart){const n=Math.max(1,Math.ceil(m/15)),pm=Math.round(m/n),f=facts();let all='';
   for(let i=0;i<n;i++){const r=await SAM(scriptAsk(f,i,n,pm,(prev||'')+(all?'\n'+all:''),cont),{cache:false,model:mdl||undefined,maxTokens:Math.min(12000,words(pm)*2+800)});const t=String(r.text||'').trim();if(!t)throw Object.assign(new Error('empty'),{partial:all});all=all?all+'\n\n'+t:t;onPart(all,i+1,n)}
   return all}
-function errLine(e){return e?.code==='no_credit'?'That account is out of credit. Pick another model above.':e?.code==='not_granted'?'The provider turned that key down. Check it in Personas & settings.':e?.code==='rate_limited'?'That model is busy. Try again or pick another.':'She couldn\'t finish that time: '+(e?.message||'no answer')+'. Try again, or pick another model above.'}
+function errLine(e){const pr=e?.provider||'The provider',said=(e?.message||'').replace(/^[^(]*said \(\d+\):\s*/,'').trim(),w=said&&said!==e?.message?' Its words: "'+said.slice(0,160)+'".':'';
+ switch(e?.code){
+ case 'no_credit':return pr+' says that account is out of credit. Top it up, or pick another model above.'+w;
+ case 'not_granted':return pr+' turned the request down: the key was refused, or this model isn\'t open to your account.'+w+' Check the key in Personas & settings, or pick another model.';
+ case 'rate_limited':return pr+' says your plan is already running as much as it allows at once.'+w+' Wait a few seconds and try again; bigger models use more of your plan at once.';
+ case 'no_model':return pr+' doesn\'t have that model right now.'+w+' Pick another model above.';
+ case 'waking':return pr+' is still loading that model.'+w+' Give it 30 seconds and try again.';
+ case 'think_only':return 'The model spent its whole answer thinking and sent no words. Try again, or pick another model above.';
+ case 'empty':return 'The model sent back an empty answer. Try again, or pick another model above.';
+ case 'offline':return (e.message||'Couldn\'t reach the model')+'';
+ default:return e?.message?(e.message.replace(/\.$/,'')+'. Try again, or pick another model above.'):'Your mentor didn\'t answer. Try again, or pick another model above.'}}
 const modelName=mdl=>mdl?($('#cpModel').selectedOptions[0]?.textContent||mdl):'your app model';
 $('#cpWrite').onclick=async()=>{if(busyB||!ready())return;const b=$('#cpWrite'),h=$('#cpWHeard'),mdl=ls('htl_cp_model')||'';
   if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for, or add your key in Personas & settings.';h.classList.remove('hide');return}
@@ -2692,7 +2704,7 @@ ${his?'\nHIS STORY, what he has told her (weave these facts in, read them genero
 Make it up. A short story she can tell in about a minute: 6 to 12 spoken lines, specific and vivid (a name or a nickname for the other person, a place, one detail he can't stop picturing). Weave in his story and what he's into from her notes and picks, at her vibe and exactly at the How hard she chose, deeply sensual and erotic. Build it so it plays on his ego and spikes his arousal, curiosity, jealousy and sense of danger, and end by turning it back on him, so he's left wondering what she'll do to him, or what he'll do to measure up. Delivery cues in brackets like [slow] [laugh softly] [pause] where they help. Only the words she says, nothing else. The people in it are consenting adults. She tells it the way a woman tells a friend something juicy, not like narration.
 ${realVoice(6)} ${SAFE}${styleRule()}`;
   try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:800});const out=String(r.text||'').trim();if(!out)throw new Error('empty');h.classList.add('hide');showStory(t==='cuck'?'Cuck story · '+((cuckWho||(partnerSaid()?'partner':'me'))==='me'?'Me':'His partner'):stName(t),out,false);hist('story',out)}
-  catch(e){h.textContent=(e?.code==='no_credit'?'That account is out of credit. Pick another model at the top.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'.')+' My stories still work.';h.classList.remove('hide')}
+  catch(e){h.textContent=errLine(e)+' My stories still work.';h.classList.remove('hide')}
   finally{busyF=false;$('#cpStNext').textContent='Next one'}}
 $('#cpStType').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;const t=b.dataset.st;
   if(t==='all'){stAll=!stAll;drawSt();return}
@@ -2796,7 +2808,7 @@ Give her, in her voice, talking straight to him, using his name if she has it an
 Plain lines she can read, with a short label before each group. Delivery cues in brackets only where they help. Nothing else before or after.
 ${realVoice(6)} ${SAFE}${styleRule()}`;
   try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:900});const t=String(r.text||'').trim();if(!t)throw new Error('empty');showOut('#cpEOut','#cpCopyE',t);hist('pillow',t)}
-  catch(e){h.textContent=(e?.code==='no_credit'?'That account is out of credit. Pick another model at the top.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'.')+' The lines below work for anyone.';h.classList.remove('hide')}
+  catch(e){h.textContent=errLine(e)+' The lines below work for anyone.';h.classList.remove('hide')}
   finally{busyE=false;b.textContent='Make more about him'}};
 $('#cpCopyE').onclick=e=>copy($('#cpEOut').value,e.currentTarget);
 // pivot: he's drifting, she needs the next lines now
@@ -2811,11 +2823,16 @@ function modeRule(){const m=modesOn();return m.length?` HER MODE on this call: $
 function drawMode(){const m=modesOn();document.querySelectorAll('#cpMode [data-mode]').forEach(b=>b.setAttribute('aria-pressed',m.includes(b.dataset.mode)))}
 $('#cpMode').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;let m=modesOn();const k=b.dataset.mode;m=m.includes(k)?m.filter(x=>x!==k):m.concat(k);ls('htl_cp_mode',m);drawMode()};
 const HI_LAB=['Say hello','Get his name','Take the lead','Hook him','If he goes quiet'];
-const hiVibe=()=>modesOn().slice().sort().join('+')||'any';
-const toneName=()=>modesOn().map(x=>MODES[x][0]).join(' + ')||'Any mode';
+const HSTYLES={seductive:['Seductive','seductive: low, unhurried and inviting, so he wants her from the first words'],sleepy:['Slow & sleepy','slow and sleepy: he caught her lounging and she\'s in no rush, lazy and relaxed, taking her time'],amused:['Amused','amused: a little laugh in her voice, like she already knows exactly why he called'],busy:['Cold & busy','cold and busy: he\'s interrupting her, she has other things going on, and he has to earn her time'],knowing:['Knowing','knowing: easy and familiar, like he was expected; if she knows his name or what she calls him, she just says it. That shows only in how she says it: she never says she was waiting, knew he\'d call or felt him coming']};
+const hsOn=()=>{const m=ls('htl_cp_hstyle');return Array.isArray(m)?m.filter(x=>HSTYLES[x]):[]};
+function drawHs(){const m=hsOn();document.querySelectorAll('#cpHiStyle [data-hs]').forEach(b=>b.setAttribute('aria-pressed',m.includes(b.dataset.hs)))}
+$('#cpHiStyle').onclick=e=>{const b=e.target.closest('[data-hs]');if(!b)return;let m=hsOn();const k=b.dataset.hs;m=m.includes(k)?m.filter(x=>x!==k):m.concat(k);ls('htl_cp_hstyle',m);drawHs()};
+function hsRule(){const m=hsOn();return m.length?` HOW SHE PICKS UP: ${m.map(x=>HSTYLES[x][1]).join('; ')}${m.length>1?' (blend them)':''}${modesOn().length?', mixed with her mode':''}. This sets the attitude and pace of the opening, shown in how she talks, never announced, explained or acted out.`:''}
+const hiVibe=()=>modesOn().concat(hsOn()).sort().join('+')||'any';
+const toneName=()=>modesOn().map(x=>MODES[x][0]).concat(hsOn().map(x=>HSTYLES[x][0])).join(' + ')||'Any mode';
 const hiKept=()=>ls('htl_cp_hibank')||[];
 let hiCur='',hiItem=null,hiBusy=false,askQ=[],askCur='',askItem=null,askBusy=false,keptIdx={hello:-1,ask:-1};
-function drawHi(){drawMode();const k=hiKept();['hello','ask'].forEach(x=>{const n=k.filter(y=>y.kind===x).length,b=$(x==='hello'?'#cpHiQuick':'#cpAskQuick');b.textContent=`From my kept ones${n?' ('+n+')':''}`})}
+function drawHi(){drawMode();drawHs();const k=hiKept();['hello','ask'].forEach(x=>{const n=k.filter(y=>y.kind===x).length,b=$(x==='hello'?'#cpHiQuick':'#cpAskQuick');b.textContent=`From my kept ones${n?' ('+n+')':''}`})}
 function hiMsg(t){const m=$('#cpHiMsg');m.textContent=t||'';m.classList.toggle('hide',!t)}
 function askMsg(t){const m=$('#cpAskMsg');m.textContent=t||'';m.classList.toggle('hide',!t)}
 function showHi(item,lbl){hiItem=item;const beats=item.beats||[['Your opening',item.text]];$('#cpHiLbl').textContent=lbl;$('#cpHiText').innerHTML=beats.map(([h,t])=>`<div><small>${esc(h)}</small>${esc(t)}</div>`).join('');hiCur=beats.map(x=>x[1]).join('\n\n');$('#cpHiView').classList.remove('hide');$('#cpHiBtns').classList.remove('hide');$('#cpHiRoll').classList.add('hide');const kb=$('#cpHiKeep');kb.classList.toggle('hide',!!item.kept);kb.textContent='Keep this one'}
@@ -2845,12 +2862,12 @@ Get his name: she asks his name the way anyone would, with a little attitude.
 Take the lead: she takes charge in plain words.
 Hook him: an order, or a question asked for her own amusement, that gets him talking about what he's into.
 If he goes quiet: a plain line to get a shy caller talking.
-Only the labels and her words, nothing else.${HUMAN}${callerVoice()} ${SAFE}`;
- try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:500});const txt=String(r.text||'').trim();if(!txt)throw new Error('empty');
+Only the labels and her words, nothing else.${HUMAN}${callerVoice()}${hsRule()} ${SAFE}`;
+ try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:900});const txt=String(r.text||'').trim();if(!txt)throw new Error('empty');
   const beats=[];txt.split(/\n+/).forEach(l=>{const c=l.replace(/^[\s*#\d.-]+/,'').replace(/\*/g,'').trim();if(!c)return;const L=HI_LAB.find(x=>c.toLowerCase().startsWith(x.toLowerCase()));if(L)beats.push([L,c.slice(L.length).replace(/^\s*[:\-]\s*/,'').replace(/^["“]|["”]$/g,'').trim()]);else if(beats.length)beats[beats.length-1][1]+=' '+c});
   const item={kind:'hello',tone:v,beats:beats.length?beats:[['Your opening',txt]],model:mName(mdl)};item.text=item.beats.map(x=>x[1]).join('\n\n');
   hiMsg('');showHi(item,`Your mentor · ${item.model} · ${toneName()}`);hist('greeting',item.text)}
- catch(e){hiMsg('Your mentor didn\'t come through. Try again, or use your kept ones.')}finally{hiBusy=false;$('#cpHiAgain').textContent='Roll again'}}
+ catch(e){hiMsg(errLine(e)+' Your kept ones still work.')}finally{hiBusy=false;$('#cpHiAgain').textContent='Roll again'}}
 async function askRoll(){const v=hiVibe(),q=askQ.find(x=>x.tone===v);if(q){askQ.splice(askQ.indexOf(q),1);askMsg('');askShow(q,`Your mentor · ${q.model} · ${toneName()}`);return}
  if(askBusy)return;if(minorFlag(st.notes)){warn('This is only for adult callers. Nothing was made.');return}
  const mdl=mentorReady();if(mdl===null){fromKept('ask');askMsg('Your mentor needs a model with a key, picked at the top. Your kept ones still work.');return}
@@ -2864,9 +2881,9 @@ ${st.notes.trim()?'What she knows about him so far:\n"""'+st.notes.trim()+'"""\n
 ${realVoice()}
 
 One per line, no numbers, no labels, no quotes, nothing else.${HUMAN}${callerVoice()} ${SAFE}`;
- try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:500});const L=String(r.text||'').split(/\n+/).map(x=>x.replace(/^[\s*#\d.)-]+/,'').replace(/^["“]|["”]$/g,'').trim()).filter(x=>x.length>8);if(!L.length)throw new Error('empty');
+ try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:900});const L=String(r.text||'').split(/\n+/).map(x=>x.replace(/^[\s*#\d.)-]+/,'').replace(/^["“]|["”]$/g,'').trim()).filter(x=>x.length>8);if(!L.length)throw new Error('empty');
   const m=mName(mdl),items=L.map(t=>({kind:'ask',tone:v,text:t,model:m}));askQ=askQ.filter(x=>x.tone!==v).concat(items.slice(1));askMsg('');askShow(items[0],`Your mentor · ${m} · ${toneName()}`);hist('greeting',items[0].text)}
- catch(e){askMsg('Your mentor didn\'t come through. Try again, or use your kept ones.')}finally{askBusy=false;$('#cpAskAgain').textContent='Roll again'}}
+ catch(e){askMsg(errLine(e)+' Your kept ones still work.')}finally{askBusy=false;$('#cpAskAgain').textContent='Roll again'}}
 $('#cpHiRoll').onclick=rollHi;$('#cpHiAgain').onclick=rollHi;$('#cpHiQuick').onclick=()=>fromKept('hello');$('#cpHiCopy').onclick=e=>htlCopy(hiCur,e.currentTarget);$('#cpHiKeep').onclick=e=>keep(hiItem,e.currentTarget);
 $('#cpAskGo').onclick=askRoll;$('#cpAskAgain').onclick=askRoll;$('#cpAskQuick').onclick=()=>fromKept('ask');$('#cpAskCopy').onclick=e=>htlCopy(askCur,e.currentTarget);$('#cpAskKeep').onclick=e=>keep(askItem,e.currentTarget);
 $('#cpHiOwnSave').onclick=e=>{const t=$('#cpHiOwn').value.trim();if(!t){$('#cpHiOwn').focus();return}if(minorFlag(t)){warn('This is only for adult callers. Nothing was saved.');return}const k=hiKept();k.unshift({kind:$('#cpHiOwnK').value,tone:hiVibe(),text:t,own:1,d:Date.now()});ls('htl_cp_hibank',k.slice(0,200));$('#cpHiOwn').value='';e.currentTarget.textContent='Saved';setTimeout(()=>e.currentTarget.textContent='Save',1400);drawHi()};
@@ -2890,7 +2907,7 @@ ${f.txt}
 Give her the next 3 to 6 lines to say out loud, as her, straight to him, that pivot the call and pull him back in: a sharp turn, a new tease or demand that fits what he's into, and something that keeps him on the line. Use his name if she has it. Delivery cues in brackets like [slow] [whisper] [pause]. Only the lines she says, nothing else.
 ${realVoice(6)} ${SAFE}${styleRule()}`;
   try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:700});const t=String(r.text||'').trim();if(!t)throw new Error('empty');showOut('#cpPOut','#cpCopyP',t);hist('pivot',t)}
-  catch(e){h.textContent=e?.code==='no_credit'?'That account is out of credit. Pick another model at the top.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'. Try again.';h.classList.remove('hide')}
+  catch(e){h.textContent=errLine(e);h.classList.remove('hide')}
   finally{busyC=false;b.textContent='Give me more lines'}};
 $('#cpCopyP').onclick=e=>copy($('#cpPOut').value,e.currentTarget);
 $('#cpClear').onclick=()=>{curC='';ls('htl_cp_cur','');$('#cpCName').value='';$('#cpCAge').value='';drawClients();st={notes:'',sess:[],len:0,vibe:[],int:'',his:''};sv();notes.value='';$('#cpStHis').value='';cuckWho='';pvMood='';$('#cpSaid').value='';$('#cpFind').value='';chips();ls('htl_cp_last',null);$('#cpNext').value='';$('#cpLast').value='';['#cpOut','#cpCopy','#cpHeard','#cpScript','#cpCopyS','#cpWHeard','#cpPOut','#cpCopyP','#cpPHeard','#cpCOut','#cpCopyC','#cpCHeard','#cpEOut','#cpCopyE','#cpEHeard','#cpStView','#cpStBtns','#cpStMore','#cpFHeard'].forEach(s=>$(s).classList.add('hide'));$('#cpMake').textContent='Make the prompt';$('#cpWrite').textContent='Write the script';warn('');notes.focus()};
