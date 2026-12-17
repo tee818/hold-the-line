@@ -136,6 +136,9 @@ body.cpon{overflow:hidden}
 .cpE .ln.ok{border-color:#ffc58a;background:rgba(255,197,138,.18)}
 .cpt{flex-wrap:nowrap;position:sticky;top:0;z-index:4;background:rgba(20,4,12,.97);padding:6px 0;margin:-6px 0 0}
 .cpt h2{font-size:24px}
+.cpmode{display:grid;gap:6px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16)}
+#cpMode button{min-height:48px;font-size:17px;padding:0 18px;border-color:rgba(255,255,255,.35)}
+#cpMode button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .cphome{min-height:52px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-size:19px;font-weight:800;flex:0 0 auto}
 .cptabs{top:64px!important}
 #cp textarea,#cp .stview,#cp .cpwarn,#cp .cpmodel{scroll-margin-top:140px}
@@ -192,6 +195,7 @@ select option:checked{background-color:#ff3d7f!important;color:#fff!important}
     <div class="cpt"><button type="button" class="cphome" id="cpHome" aria-label="Back to the home screen">&#8592; Home</button><h2 id="cpH">On a call</h2></div>
     <nav class="cptabs" id="cpTabs" aria-label="Sections"><button type="button" data-tab-go="hi" aria-pressed="true">Greeting</button><button type="button" data-tab-go="build">Script builder</button><button type="button" data-tab-go="sto" class="t-sto">Stories</button><button type="button" data-tab-go="piv" class="t-piv">Pivot</button><button type="button" data-tab-go="pil" class="t-pil">Pillow talk</button></nav>
     <div class="cpmodel cptop"><label for="cpModel">Your mentor's model</label><select id="cpModel"></select></div>
+    <div class="cpmode"><div class="cpsub" style="margin:0;font-weight:700;color:#fff">Her mode <span style="font-weight:400;color:#f3b6c7">(tap one or more)</span></div><div class="hivibe" id="cpMode" role="group" aria-label="Her mode"><button type="button" data-mode="nurturing">Nurturing</button><button type="button" data-mode="sensual">Sensual</button><button type="button" data-mode="cruel">Cruel</button><button type="button" data-mode="bratty">Bratty</button><button type="button" data-mode="superior">Superior</button></div></div>
     <p class="cpwarn hide" id="cpWarn"></p>
 
     <section data-tab="build" class="cpcard cpA" aria-labelledby="cpAH">
@@ -259,7 +263,6 @@ select option:checked{background-color:#ff3d7f!important;color:#fff!important}
     </section>
 
     <section data-tab="hi" class="cpcard cpF" id="cpHi" aria-label="Greeting">
-      <div class="hivibe" id="cpHiVibe" role="group" aria-label="How she sounds"><button type="button" data-gv="warm">Warm</button><button type="button" data-gv="bratty">Bratty</button><button type="button" data-gv="cold">Cold queen</button><button type="button" data-gv="strict">Strict femdom</button><button type="button" data-gv="play">Playful tease</button></div>
       <button type="button" class="cpbig hiroll" id="cpHiRoll">Roll a hello</button>
       <div class="stview hide" id="cpHiView"><small id="cpHiLbl">Your first two minutes</small><div class="hibeats" id="cpHiText"></div></div>
       <div class="strow hide" id="cpHiBtns"><button type="button" class="cpbig" id="cpHiAgain">Roll again</button><button type="button" class="cpbig stcopy" id="cpHiCopy">Copy</button></div>
@@ -900,6 +903,7 @@ details.pcard2 summary{cursor:pointer;font-weight:700}
         <h3>Your mentor</h3>
         <label class="fl">Her name<input type="text" id="mName" placeholder="Name her"></label>
         <label class="fl">How she talks to you<textarea id="mVoice" style="min-height:130px"></textarea></label>
+        <label class="fl">How she speaks to him (the caller)<textarea id="mSubVoice" style="min-height:130px" placeholder="In your own words. Used for everything she writes for you to say on a call."></textarea></label>
         <div class="row"><button class="btn" id="mSave">Save her</button><button class="ghost" id="mReset">Back to default</button></div>
         <p class="muted small" style="margin:0">Write her the way she'd actually talk to you, with a few example lines in quotes. She copies whatever's here.</p>
         <h3 style="margin-top:10px">Practice settings</h3>
@@ -1989,7 +1993,7 @@ function renderSet(){
   $('#stVoice').innerHTML=VOICES.map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===S.settings.voice}">${n}</button>`).join('');
   $('#stAir').innerHTML=[5,8,12].map(n=>`<button data-a="${n}" aria-pressed="${n===S.settings.air}">${n} seconds</button>`).join('');
   $('#stLen').innerHTML=[5,8,12].map(n=>`<button data-l="${n}" aria-pressed="${n===S.settings.len}">${n}</button>`).join('');
-  if(document.activeElement!==$('#mVoice'))$('#mVoice').value=S.settings.mentorVoice||MENTOR_DEFAULT;if(document.activeElement!==$('#mName'))$('#mName').value=S.settings.mentorName||'';
+  if(document.activeElement!==$('#mVoice'))$('#mVoice').value=S.settings.mentorVoice||MENTOR_DEFAULT;if(document.activeElement!==$('#mName'))$('#mName').value=S.settings.mentorName||'';if(document.activeElement!==$('#mSubVoice'))$('#mSubVoice').value=S.settings.subVoice||'';
   $('#stQs').innerHTML=[4,6,9].map(n=>`<button data-qs="${n}" aria-pressed="${n===S.settings.qs}">${n} seconds</button>`).join('');
   $('#stSnd').innerHTML=`<button data-snd="music" aria-pressed="${!!S.settings.music}">Music ${S.settings.music?'on':'off'}</button><button data-snd="sfx" aria-pressed="${!!S.settings.sfx}">Effects ${S.settings.sfx?'on':'off'}</button>`;
   {const st=voiceState();$('#stVoiceState').innerHTML=st==='claude'?'Caller voice: Claude voice is on.':st==='phone'?'Caller voice: using your device\'s voice.':'Caller voice: this browser has no voice installed. Chrome on Android or Safari on iPhone can speak callers.';voiceNote()}
@@ -2306,7 +2310,7 @@ $('#mvPick').onchange=e=>mvSwitch(e.target.value);$('#mvRen').onclick=()=>mvRena
 $('#mvName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();mvRename(true)}});$('#mvName').addEventListener('blur',()=>mvRename(true));
 $('#mvIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();mvSend()}});
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='mMsg'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();mentorTalk()}});
-$('#mSave').onclick=()=>{S.settings.mentorVoice=$('#mVoice').value.trim();S.settings.mentorName=$('#mName').value.trim();saveState();$('#mSave').textContent='Saved';setTimeout(()=>$('#mSave').textContent='Save her',1500)};
+$('#mSave').onclick=()=>{S.settings.mentorVoice=$('#mVoice').value.trim();S.settings.subVoice=$('#mSubVoice').value.trim();S.settings.mentorName=$('#mName').value.trim();saveState();$('#mSave').textContent='Saved';setTimeout(()=>$('#mSave').textContent='Save her',1500)};
 $('#mReset').onclick=()=>{S.settings.mentorVoice='';saveState();$('#mVoice').value=MENTOR_DEFAULT};
 $('#stDev').onchange=e=>{S.settings.dvoice=e.target.value;PV=null;saveState();speakNow(fill('Hi {t}. Is this a good time?'),true)};
 $('#gmNext').onclick=()=>{GM.i++;gmShow()};$('#gmStop').onclick=()=>{stopMic();gmEnd()};$('#rgStop').onclick=rgEnd;$('#gmDone').onclick=()=>gmReveal(false);$('#gmAgain').onclick=()=>gmStart(GM.mode);
@@ -2491,7 +2495,7 @@ const STYLE_SH={'Erotic':'charged with sex in every line','Sensual':'slow, warm,
 const STYLE_CH=Object.keys(STYLE_SH);
 const kinksOf=()=>st.sess.filter(x=>!STYLE_CH.includes(x));
 function styleRule(){const p=st.sess.filter(x=>STYLE_CH.includes(x)),hot=p.includes('Explicit')||p.includes('Nasty & dirty');
- return ` TWO REGISTERS, ONE VOICE. (1) DESCRIPTION, whenever she's describing her body, his, sex, an act or the fantasy: erotic and sensual means vivid, body-specific, sensory description that pulls him into seeing and feeling it in the moment, so he fantasizes while she talks. Describe her body and what's happening through texture, softness, shape, weight, warmth, scent, movement and rhythm (how it moves when she walks or rolls her hips, how it would feel under his hands or on his face), and what he'd feel and want, building the picture slowly until he's hypnotized by it. Never just name a body part or an act and attach an abstract claim to it (like saying it "holds all the power"); show it so he can see it.${p.length?' She picked these, so lean hard into each: '+p.map(x=>x+' ('+STYLE_SH[x]+')').join('; ')+'.':''}${hot?' Make it sexually explicit and filthy: name things plainly, say exactly what he wants to do and where, no euphemisms.':''} (2) TALK, everything else: talking to him, orders, questions, banter, reactions, praise, teasing, transitions, instructions.${TALK} The style picks and the vivid writing shape only the description passages, never the talk. She moves between the two the way a real woman does, so her voice has a pulse.`}
+ return ` TWO REGISTERS, ONE VOICE. (1) DESCRIPTION, whenever she's describing her body, his, sex, an act or the fantasy: erotic and sensual means vivid, body-specific, sensory description that pulls him into seeing and feeling it in the moment, so he fantasizes while she talks. Describe her body and what's happening through texture, softness, shape, weight, warmth, scent, movement and rhythm (how it moves when she walks or rolls her hips, how it would feel under his hands or on his face), and what he'd feel and want, building the picture slowly until he's hypnotized by it. Never just name a body part or an act and attach an abstract claim to it (like saying it "holds all the power"); show it so he can see it.${p.length?' She picked these, so lean hard into each: '+p.map(x=>x+' ('+STYLE_SH[x]+')').join('; ')+'.':''}${hot?' Make it sexually explicit and filthy: name things plainly, say exactly what he wants to do and where, no euphemisms.':''} (2) TALK, everything else: talking to him, orders, questions, banter, reactions, praise, teasing, transitions, instructions.${TALK} The style picks and the vivid writing shape only the description passages, never the talk. She moves between the two the way a real woman does, so her voice has a pulse.${callerVoice()}`}
 const BASE='Keep it sexy, engaging, fun, flirty and a little dangerous, so he can\'t hang up.';
 const tagLong=n=>CP_LONG[n]||n;
 function picksText(){if(!kinksOf().length)return '';return CP_TAGS.filter(([g])=>g!=='Sensual & erotic').map(([g,l])=>{const p=l.filter(x=>st.sess.includes(x));return p.length?`- ${g}: ${p.map(tagLong).join(', ')}`:''}).filter(Boolean).concat(kinksOf().filter(x=>!CP_TAGS.some(([,l])=>l.includes(x))).map(x=>'- '+x)).join('\n')}
@@ -2541,6 +2545,8 @@ const SAFE=`Everyone involved is a consenting adult on a paid adult phone line. 
 function realVoice(n=10){const xr=shuf(XR).slice(0,n).map(r=>`He said "${r[0]}". A real domme answered: "${r[1]}" (the stiff AI version would be: "${r[3]}")`).join('\n'),cv=shuf(CATV).slice(0,4).map(c=>shuf(c[2]).slice(0,2).map(l=>'"'+l+'"').join(' / ')).join('\n');return `THE VOICE TO MATCH. These are real women on real domme accounts, from the references she gathered. Match their attitude, their length and how offhand and real they are. Never copy them word for word.\n${xr}\n${cv}`}
 const TALK=` She sounds like what she is: a real, working domme talking to a sub the way she actually talks, with the same attitude as the real domme replies she gathered. Real means plain and a little offhand, short, natural phrasing with contractions, dominant without trying to sound dominant, unimpressed when he hasn't earned more. No fantasy-domme act: no grand villain lines, no theatrical menace, no taglines, no grand welcome, no announcing who she is, her reputation or her rules, no mystique or legend framing (nothing like "you found me", "the one they whisper about", "welcome"), no psychic or mystical knowing (nothing like "I knew you'd come", "I felt it"), no narrating her own body or pulse when she's just talking to him, no "I'm not here to..." declarations, no lines about whether his name deserves to be in her mouth, no poetic one-liners, no dramatic fragments, and no purple prose. If a line sounds like a movie trailer, a perfume ad or an Instagram caption, it's wrong. Lush writing belongs only when she's describing bodies or the fantasy. Practical only: she says these lines on a phone call, so no emoji, abbreviations or texting shorthand, and every line is easy to say.`;
 const HUMAN=' HOW SHE SOUNDS:'+TALK;
+function callerVoice(){return modeRule()+subVoice()}
+function subVoice(){const v=String((S.settings||{}).subVoice||'').trim();return v?` HOW SHE SPEAKS TO HIM, in her own words (follow this on top of everything above):\n"""${v.slice(0,2000)}"""`:''}
 function hist(kind,text){logClient(kind,text);const h=ls('htl_cp_hist')||[];h.unshift({id:Date.now(),kind,notes:st.notes.trim(),text,d:Date.now()});ls('htl_cp_hist',h.slice(0,10));drawHist()}
 function drawHist(){const h=ls('htl_cp_hist')||[];$('#cpHistBox').classList.toggle('hide',!h.length);$('#cpHist').innerHTML=h.map((x,i)=>`<div class="it"><b>${x.kind==='script'?'Script':x.kind==='pivot'?'Pivot lines':x.kind==='pillow'?'Pillow talk':x.kind==='story'?'Story':x.kind==='greeting'?'Hello':'Prompt'} · ${esc(new Date(x.d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</b><p>${esc((x.notes||'').slice(0,140))}</p><div class="cprow"><button type="button" class="btn" data-hc="${i}">Copy it</button><button type="button" class="ghost" data-hs="${i}">Show it</button></div></div>`).join('')}
 $('#cpHist').onclick=e=>{const h=ls('htl_cp_hist')||[];const c=e.target.closest('[data-hc]'),s=e.target.closest('[data-hs]');if(c){const x=h[+c.dataset.hc];if(x)copy(x.text,c)}if(s){const x=h[+s.dataset.hs];if(!x)return;if(x.kind==='greeting'){tab('hi');showHi([['Your opening',x.text]],'From earlier')}else if(x.kind==='script'){tab('build');showOut('#cpScript','#cpCopyS',x.text)}else if(x.kind==='pivot'){tab('piv');showOut('#cpPOut','#cpCopyP',x.text)}else if(x.kind==='pillow'){tab('pil');showOut('#cpEOut','#cpCopyE',x.text)}else if(x.kind==='story'){tab('sto');stMode='';showStory('Story',x.text,false)}else{tab('build');showOut('#cpOut','#cpCopy',x.text)}}};
@@ -2799,13 +2805,17 @@ let pvMood='',busyC=false;
 $('#cpMood').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;pvMood=pvMood===b.dataset.m?'':b.dataset.m;chips()};
 
 /* ---- Hello tab. Every line is written by her mentor model or by her. Nothing hand-written ships here. ---- */
-const HI_TONES={warm:'warm: easy, friendly, a little flirty, still plainly the one in charge',bratty:'bratty: spoiled, a bit impatient, teasing, makes him work for her attention',cold:'cold: dry, unimpressed, few words',strict:'strict: direct and firm, tells him what to do in plain words',play:'playful: laughs at him, teases, flirty and a little mean'};
+const MODES={nurturing:['Nurturing','nurturing: warm and caring, soothes him, still plainly in charge'],sensual:['Sensual','sensual: slow, warm and flirty, into her body and his'],cruel:['Cruel','cruel: cold, mocking, enjoys his discomfort'],bratty:['Bratty','bratty: spoiled, impatient, teasing, entitled'],superior:['Superior','superior: unimpressed, above him, few words']};
+const modesOn=()=>{const m=ls('htl_cp_mode');return Array.isArray(m)?m.filter(x=>MODES[x]):[]};
+function modeRule(){const m=modesOn();return m.length?` HER MODE on this call: ${m.map(x=>MODES[x][1]).join('; ')}${m.length>1?' (blend them)':''}. The mode is her attitude, said the way a real working domme says it, never an act.`:''}
+function drawMode(){const m=modesOn();document.querySelectorAll('#cpMode [data-mode]').forEach(b=>b.setAttribute('aria-pressed',m.includes(b.dataset.mode)))}
+$('#cpMode').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;let m=modesOn();const k=b.dataset.mode;m=m.includes(k)?m.filter(x=>x!==k):m.concat(k);ls('htl_cp_mode',m);drawMode()};
 const HI_LAB=['Say hello','Get his name','Take the lead','Hook him','If he goes quiet'];
-const hiVibe=()=>HI_TONES[st.gv]?st.gv:'warm';
-const toneName=()=>($('#cpHiVibe [aria-pressed=true]')||{}).textContent||'Warm';
+const hiVibe=()=>modesOn().slice().sort().join('+')||'any';
+const toneName=()=>modesOn().map(x=>MODES[x][0]).join(' + ')||'Any mode';
 const hiKept=()=>ls('htl_cp_hibank')||[];
 let hiCur='',hiItem=null,hiBusy=false,askQ=[],askCur='',askItem=null,askBusy=false,keptIdx={hello:-1,ask:-1};
-function drawHi(){document.querySelectorAll('#cpHiVibe [data-gv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gv===hiVibe()));const k=hiKept();['hello','ask'].forEach(x=>{const n=k.filter(y=>y.kind===x).length,b=$(x==='hello'?'#cpHiQuick':'#cpAskQuick');b.textContent=`From my kept ones${n?' ('+n+')':''}`})}
+function drawHi(){drawMode();const k=hiKept();['hello','ask'].forEach(x=>{const n=k.filter(y=>y.kind===x).length,b=$(x==='hello'?'#cpHiQuick':'#cpAskQuick');b.textContent=`From my kept ones${n?' ('+n+')':''}`})}
 function hiMsg(t){const m=$('#cpHiMsg');m.textContent=t||'';m.classList.toggle('hide',!t)}
 function askMsg(t){const m=$('#cpAskMsg');m.textContent=t||'';m.classList.toggle('hide',!t)}
 function showHi(item,lbl){hiItem=item;const beats=item.beats||[['Your opening',item.text]];$('#cpHiLbl').textContent=lbl;$('#cpHiText').innerHTML=beats.map(([h,t])=>`<div><small>${esc(h)}</small>${esc(t)}</div>`).join('');hiCur=beats.map(x=>x[1]).join('\n\n');$('#cpHiView').classList.remove('hide');$('#cpHiBtns').classList.remove('hide');$('#cpHiRoll').classList.add('hide');const kb=$('#cpHiKeep');kb.classList.toggle('hide',!!item.kept);kb.textContent='Keep this one'}
@@ -2825,7 +2835,6 @@ async function rollHi(){if(hiBusy)return;if(minorFlag(st.notes)){warn('This is o
 
 She just picked up a call. Callers decide in the first couple of minutes whether to stay, so write what she actually says, straight to him, in her own voice. Most hang up because the opening sounds scripted or fake, so it has to sound like a real person picking up the phone.
 
-Tone: ${HI_TONES[v]}.
 ${pv()} (her persona is her attitude, not a speech to perform.)
 ${st.notes.trim()?'What she knows about him so far:\n"""'+st.notes.trim()+'"""\n':''}${st.sess.length?'He is into: '+kinksOf().join(', ')+'. Lean the hook toward these.\n':'She knows nothing about him yet, so keep the hook open.\n'}${prev?'She just rolled this one, so make the next one different:\n"""'+prev.slice(0,500)+'"""\n':''}
 ${realVoice()}
@@ -2836,7 +2845,7 @@ Get his name: she asks his name the way anyone would, with a little attitude.
 Take the lead: she takes charge in plain words.
 Hook him: an order, or a question asked for her own amusement, that gets him talking about what he's into.
 If he goes quiet: a plain line to get a shy caller talking.
-Only the labels and her words, nothing else.${HUMAN} ${SAFE}`;
+Only the labels and her words, nothing else.${HUMAN}${callerVoice()} ${SAFE}`;
  try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:500});const txt=String(r.text||'').trim();if(!txt)throw new Error('empty');
   const beats=[];txt.split(/\n+/).forEach(l=>{const c=l.replace(/^[\s*#\d.-]+/,'').replace(/\*/g,'').trim();if(!c)return;const L=HI_LAB.find(x=>c.toLowerCase().startsWith(x.toLowerCase()));if(L)beats.push([L,c.slice(L.length).replace(/^\s*[:\-]\s*/,'').replace(/^["“]|["”]$/g,'').trim()]);else if(beats.length)beats[beats.length-1][1]+=' '+c});
   const item={kind:'hello',tone:v,beats:beats.length?beats:[['Your opening',txt]],model:mName(mdl)};item.text=item.beats.map(x=>x[1]).join('\n\n');
@@ -2850,16 +2859,14 @@ async function askRoll(){const v=hiVibe(),q=askQ.find(x=>x.tone===v);if(q){askQ.
 
 She's on a call and has just said hello. Now she wants to find out what he's into. Write 6 different things she could say, each one or two spoken sentences, that get him confessing his kinks, each one landing as an order or asked for her own amusement, never catering to him. Plain, casual, the way a real woman talks on the phone, not a survey, a therapist or an AI.
 
-Tone: ${HI_TONES[v]}.
 ${pv()} (her persona is her attitude, not a speech to perform.)
 ${st.notes.trim()?'What she knows about him so far:\n"""'+st.notes.trim()+'"""\n':''}${st.sess.length?'She suspects he is into: '+kinksOf().join(', ')+'. Some lines can tease toward these so he confesses it himself.\n':''}${askCur&&askItem&&!askItem.kept?'She just used this one, so make them different:\n"""'+askCur+'"""\n':''}
 ${realVoice()}
 
-One per line, no numbers, no labels, no quotes, nothing else.${HUMAN} ${SAFE}`;
+One per line, no numbers, no labels, no quotes, nothing else.${HUMAN}${callerVoice()} ${SAFE}`;
  try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:500});const L=String(r.text||'').split(/\n+/).map(x=>x.replace(/^[\s*#\d.)-]+/,'').replace(/^["“]|["”]$/g,'').trim()).filter(x=>x.length>8);if(!L.length)throw new Error('empty');
   const m=mName(mdl),items=L.map(t=>({kind:'ask',tone:v,text:t,model:m}));askQ=askQ.filter(x=>x.tone!==v).concat(items.slice(1));askMsg('');askShow(items[0],`Your mentor · ${m} · ${toneName()}`);hist('greeting',items[0].text)}
  catch(e){askMsg('Your mentor didn\'t come through. Try again, or use your kept ones.')}finally{askBusy=false;$('#cpAskAgain').textContent='Roll again'}}
-$('#cpHiVibe').onclick=e=>{const b=e.target.closest('[data-gv]');if(!b)return;st.gv=b.dataset.gv;sv();drawHi()};
 $('#cpHiRoll').onclick=rollHi;$('#cpHiAgain').onclick=rollHi;$('#cpHiQuick').onclick=()=>fromKept('hello');$('#cpHiCopy').onclick=e=>htlCopy(hiCur,e.currentTarget);$('#cpHiKeep').onclick=e=>keep(hiItem,e.currentTarget);
 $('#cpAskGo').onclick=askRoll;$('#cpAskAgain').onclick=askRoll;$('#cpAskQuick').onclick=()=>fromKept('ask');$('#cpAskCopy').onclick=e=>htlCopy(askCur,e.currentTarget);$('#cpAskKeep').onclick=e=>keep(askItem,e.currentTarget);
 $('#cpHiOwnSave').onclick=e=>{const t=$('#cpHiOwn').value.trim();if(!t){$('#cpHiOwn').focus();return}if(minorFlag(t)){warn('This is only for adult callers. Nothing was saved.');return}const k=hiKept();k.unshift({kind:$('#cpHiOwnK').value,tone:hiVibe(),text:t,own:1,d:Date.now()});ls('htl_cp_hibank',k.slice(0,200));$('#cpHiOwn').value='';e.currentTarget.textContent='Saved';setTimeout(()=>e.currentTarget.textContent='Save',1400);drawHi()};
