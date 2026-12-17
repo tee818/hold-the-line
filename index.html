@@ -106,7 +106,7 @@ body.cpon{overflow:hidden}
 #cpScript{min-height:260px;font-size:18px;line-height:1.6}
 .cpmodel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}
 .cpmodel select{flex:1 1 220px;min-height:44px;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;border:1.5px solid rgba(255,255,255,.3);padding:0 10px;font-size:15px}
-.cpmodel select option{color:#000}
+.cpmodel select{font-size:18px;min-height:52px}
 .cpmodel.cptop{padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);font-weight:700}
 .cprow{display:flex;gap:8px;flex-wrap:wrap}
 .cprow .ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff;min-height:44px}
@@ -134,7 +134,15 @@ body.cpon{overflow:hidden}
 .cpE details{border-top:1px solid rgba(255,255,255,.12);padding-top:6px}.cpE summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;color:#ffc58a}
 .cpE .ln{display:block;width:100%;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;color:#fff;font-size:16px;line-height:1.45;padding:10px 12px;margin:6px 0}
 .cpE .ln.ok{border-color:#ffc58a;background:rgba(255,197,138,.18)}
-.cpt{flex-wrap:wrap}
+.cpt{flex-wrap:nowrap;position:sticky;top:0;z-index:4;background:rgba(20,4,12,.97);padding:6px 0;margin:-6px 0 0}
+.cpt h2{font-size:24px}
+.cphome{min-height:52px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-size:19px;font-weight:800;flex:0 0 auto}
+.cptabs{top:64px!important}
+#cp textarea,#cp .stview,#cp .cpwarn,#cp .cpmodel{scroll-margin-top:140px}
+select{color-scheme:dark}
+select option,select optgroup{background-color:#1a0610!important;color:#fff!important;font-size:18px}
+select optgroup{font-weight:800;color:#ffd36b!important}
+select option:checked{background-color:#ff3d7f!important;color:#fff!important}
 #cp textarea,#cp .stview,#cp .cpwarn{scroll-margin-top:84px}
 .cpcli{display:grid;gap:8px;padding:10px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)}
 .cpcli input{min-height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;padding:0 12px;font-size:16px;box-sizing:border-box}
@@ -169,7 +177,7 @@ body.cpon{overflow:hidden}
 .cpg>summary b{background:var(--acc);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;letter-spacing:0}
 .cpg[open] .cpchips{padding:8px 0 4px}
 .cpF details{border-top:1px solid rgba(255,255,255,.12);padding-top:6px}.cpF summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;color:#ff7a8a}
-.cpF select{min-height:44px;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;border:1.5px solid rgba(255,255,255,.3);padding:0 10px;font-size:15px}.cpF select option{color:#000}
+.cpF select{min-height:44px;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;border:1.5px solid rgba(255,255,255,.3);padding:0 10px;font-size:15px}
 .cpmy .it{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;margin:6px 0;display:grid;gap:6px}
 .cpmy .it p{margin:0;white-space:pre-wrap;font-size:16px;line-height:1.45}.cpmy .it small{color:#ff9aa8;font-weight:700}
 .cpwarn{background:#ffe3ea;color:#5e0d2b;border-radius:12px;padding:10px 12px;font-size:15px;margin:0}
@@ -181,7 +189,7 @@ body.cpon{overflow:hidden}
 </button>
 <div class="cp hide" id="cp" role="dialog" aria-modal="true" aria-labelledby="cpH">
   <div class="cpw">
-    <div class="cpt"><h2 id="cpH">On a call</h2><button type="button" class="x" id="cpClose">Close</button></div>
+    <div class="cpt"><button type="button" class="cphome" id="cpHome" aria-label="Back to the home screen">&#8592; Home</button><h2 id="cpH">On a call</h2></div>
     <nav class="cptabs" id="cpTabs" aria-label="Sections"><button type="button" data-tab-go="hi" aria-pressed="true">Greeting</button><button type="button" data-tab-go="build">Script builder</button><button type="button" data-tab-go="sto" class="t-sto">Stories</button><button type="button" data-tab-go="piv" class="t-piv">Pivot</button><button type="button" data-tab-go="pil" class="t-pil">Pillow talk</button></nav>
     <div class="cpmodel cptop"><label for="cpModel">Your mentor's model</label><select id="cpModel"></select></div>
     <p class="cpwarn hide" id="cpWarn"></p>
@@ -2881,8 +2889,8 @@ $('#cpCopyP').onclick=e=>copy($('#cpPOut').value,e.currentTarget);
 $('#cpClear').onclick=()=>{curC='';ls('htl_cp_cur','');$('#cpCName').value='';$('#cpCAge').value='';drawClients();st={notes:'',sess:[],len:0,vibe:[],int:'',his:''};sv();notes.value='';$('#cpStHis').value='';cuckWho='';pvMood='';$('#cpSaid').value='';$('#cpFind').value='';chips();ls('htl_cp_last',null);$('#cpNext').value='';$('#cpLast').value='';['#cpOut','#cpCopy','#cpHeard','#cpScript','#cpCopyS','#cpWHeard','#cpPOut','#cpCopyP','#cpPHeard','#cpCOut','#cpCopyC','#cpCHeard','#cpEOut','#cpCopyE','#cpEHeard','#cpStView','#cpStBtns','#cpStMore','#cpFHeard'].forEach(s=>$(s).classList.add('hide'));$('#cpMake').textContent='Make the prompt';$('#cpWrite').textContent='Write the script';warn('');notes.focus()};
 let pushed=false;
 function open(){fixSet();tab('hi');drawHi();if(ls('htl_cp_last')||(ls('htl_cp_hist')||[]).length)placeCont($('#cpScript').closest('section'));notes.value=st.notes;chips();drawHow();drawPil();drawSt();drawClients();{const c=(ls('htl_cp_clients')||[]).find(x=>x.id===curC);$('#cpCName').value=c?c.name:'';$('#cpCAge').value=c&&c.age?c.age:''}modelList();drawHist();cp.classList.remove('hide');document.body.classList.add('cpon');try{history.pushState({cp:1},'');pushed=true}catch(e){}}
-function close(fromPop){clearInterval(tick);cp.classList.add('hide');document.body.classList.remove('cpon');try{fmHide()}catch(e){}if(pushed&&!fromPop){pushed=false;try{history.back()}catch(e){}}pushed=false}
-$('#cpOpen').onclick=open;$('#cpClose').onclick=()=>close(false);
+function close(fromPop){cp.classList.add('hide');document.body.classList.remove('cpon');try{fmHide()}catch(e){}if(pushed&&!fromPop){pushed=false;try{history.back()}catch(e){}}pushed=false}
+$('#cpOpen').onclick=open;$('#cpHome').onclick=()=>{close(false);try{show('home')}catch(e){}};
 addEventListener('popstate',()=>{if(!cp.classList.contains('hide'))close(true)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!cp.classList.contains('hide'))close(false)});
 cp.addEventListener('scroll',()=>{try{fmPlace()}catch(e){}},{passive:true});
