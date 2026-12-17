@@ -107,7 +107,7 @@ body.cpon{overflow:hidden}
 .cpmodel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}
 .cpmodel select{flex:1 1 220px;min-height:44px;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;border:1.5px solid rgba(255,255,255,.3);padding:0 10px;font-size:15px}
 .cpmodel select{font-size:18px;min-height:52px}
-.cpseason select{flex:0 1 auto;min-height:44px;font-size:16px;border-radius:999px}.cp[data-tab=piv] .cpseason{display:none!important}
+.cpseason{display:flex;flex-direction:column;gap:8px}#cpSeasonBtn{align-self:flex-start;min-height:44px;padding:0 18px;border-radius:999px;font-size:16px;color:#fff;border:1.5px solid rgba(255,255,255,.35);background:transparent}#cpSeason button{min-height:44px;font-size:16px}#cpSeason button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.cp[data-tab=piv] .cpseason{display:none!important}
 .cpmodel.cptop{padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);font-weight:700}
 .cprow{display:flex;gap:8px;flex-wrap:wrap}
 .cprow .ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff;min-height:44px}
@@ -159,7 +159,7 @@ select option:checked{background-color:#ff3d7f!important;color:#fff!important}
 .cptabs button{min-height:52px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-weight:800;font-size:15px;line-height:1.1;padding:0 4px}
 .cptabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
 .cptabs .t-sto[aria-pressed=true]{background:#ff7a8a;border-color:#ff7a8a;color:#1f0710}.cptabs .t-piv[aria-pressed=true]{background:#c9a0ff;border-color:#c9a0ff;color:#1d0a2a}.cptabs .t-pil[aria-pressed=true]{background:#ffc58a;border-color:#ffc58a;color:#2a1608}
-.cp[data-tab=hi] [data-tab]:not([data-tab=hi]),.cp[data-tab=build] [data-tab]:not([data-tab=build]),.cp[data-tab=sto] [data-tab]:not([data-tab=sto]),.cp[data-tab=piv] [data-tab]:not([data-tab=piv]),.cp[data-tab=pil] [data-tab]:not([data-tab=pil]){display:none!important}
+.cp[data-tab=hi] [data-tab]:not([data-tab=hi]),.cp[data-tab=build] [data-tab]:not([data-tab=build]),.cp[data-tab=sto] [data-tab]:not([data-tab=sto]),.cp[data-tab=piv] [data-tab]:not([data-tab=piv]),.cp[data-tab=pil] [data-tab]:not([data-tab=pil]),.cp[data-tab=task] [data-tab]:not([data-tab=task]){display:none!important}
 .stsw{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:14px;overflow:hidden;border:2px solid #ff7a8a}
 .stsw button{min-height:52px;border:0;background:transparent;color:#fff;font-weight:800;font-size:17px}.stsw button[aria-pressed=true]{background:#ff7a8a;color:#1f0710}
 .stgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -194,11 +194,11 @@ select option:checked{background-color:#ff3d7f!important;color:#fff!important}
 <div class="cp hide" id="cp" role="dialog" aria-modal="true" aria-labelledby="cpH">
   <div class="cpw">
     <div class="cpt"><button type="button" class="cphome" id="cpHome" aria-label="Back to the home screen">&#8592; Home</button><h2 id="cpH">On a call</h2></div>
-    <nav class="cptabs" id="cpTabs" aria-label="Sections"><button type="button" data-tab-go="hi" aria-pressed="true">Greeting</button><button type="button" data-tab-go="build">Script builder</button><button type="button" data-tab-go="sto" class="t-sto">Stories</button><button type="button" data-tab-go="piv" class="t-piv">Pivot</button><button type="button" data-tab-go="pil" class="t-pil">Pillow talk</button></nav>
+    <nav class="cptabs" id="cpTabs" aria-label="Sections"><button type="button" data-tab-go="hi" aria-pressed="true">Greeting</button><button type="button" data-tab-go="build">Script builder</button><button type="button" data-tab-go="sto" class="t-sto">Stories</button><button type="button" data-tab-go="piv" class="t-piv">Pivot</button><button type="button" data-tab-go="pil" class="t-pil">Pillow talk</button><button type="button" data-tab-go="task" class="t-task">Sub tasks</button></nav>
     <div class="cpmodel cptop"><label for="cpModel">Your mentor's model</label><select id="cpModel"></select></div>
     <div class="cpmode"><div class="cpsub" style="margin:0;font-weight:700;color:#fff">Her mode <span style="font-weight:400;color:#f3b6c7">(tap one or more)</span></div><div class="hivibe" id="cpMode" role="group" aria-label="Her mode"><button type="button" data-mode="nurturing">Nurturing</button><button type="button" data-mode="sensual">Sensual</button><button type="button" data-mode="cruel">Cruel</button><button type="button" data-mode="bratty">Bratty</button><button type="button" data-mode="superior">Superior</button></div></div>
     <p class="cpwarn hide" id="cpWarn"></p>
-    <div class="cpmodel cpseason"><label for="cpSeason">Season:</label><select id="cpSeason" aria-label="Season for scripts, stories and pillow talk"></select></div>
+    <div class="cpseason"><button type="button" class="ghost" id="cpSeasonBtn" aria-expanded="false" aria-controls="cpSeason">Season: Off</button><div class="hivibe hide" id="cpSeason" role="group" aria-label="Season, tap one or more"></div></div>
 
     <section data-tab="build" class="cpcard cpA" aria-labelledby="cpAH">
       <h3 id="cpAH">Prompt for Grok or your mini apps<small>One clean prompt to paste there.</small></h3>
@@ -305,6 +305,18 @@ select option:checked{background-color:#ff3d7f!important;color:#fff!important}
       </details>
     </section>
 
+    <section data-tab="task" class="cpcard cpF" id="cpTask" aria-label="Sub tasks">
+      <button type="button" class="cpbig hiroll" id="cpTkGo">Roll a task</button>
+      <div class="stview hide" id="cpTkView"><small id="cpTkLbl">A task for him</small><div class="sttext" id="cpTkText"></div></div>
+      <div class="strow hide" id="cpTkBtns"><button type="button" class="cpbig" id="cpTkAgain">Roll again</button><button type="button" class="cpbig stcopy" id="cpTkCopy">Copy</button></div>
+      <button type="button" class="ghost hide" id="cpTkSave" style="width:100%;min-height:46px">Save this one</button>
+      <p class="cpsub hide" id="cpTkMsg"></p>
+      <details class="cphist" id="cpTkBankBox"><summary id="cpTkBankSum">My tasks</summary><div id="cpTkBank"></div></details>
+      <label class="fl" for="cpTkOwn" style="margin-top:10px">Add your own task</label>
+      <textarea id="cpTkOwn" autocomplete="off" style="min-height:90px"></textarea>
+      <button type="button" class="btn" id="cpTkOwnSave" style="width:100%;min-height:50px">Save to my tasks</button>
+    </section>
+
     <section data-tab="pil" class="cpcard cpE" id="cpPil" aria-labelledby="cpEH">
       <h3 id="cpEH">Pillow talk: get to know him<small>After the scene. Tap any line to copy it.</small></h3>
       <button type="button" class="cpbig" id="cpPilGo">Make it about him</button>
@@ -312,6 +324,13 @@ select option:checked{background-color:#ff3d7f!important;color:#fff!important}
       <textarea class="hide" id="cpEOut" readonly aria-label="Pillow talk for him" style="font-size:18px;line-height:1.6;min-height:220px"></textarea>
       <button type="button" class="cpcopy hide" id="cpCopyE">Copy it</button>
       <div id="cpPilList"></div>
+      <h3 style="margin:16px 0 0;font-size:18px">Goodbye with a cliffhanger<small>End the call so he has to call back.</small></h3>
+      <button type="button" class="cpbig hiroll" id="cpGbGo">Roll a goodbye</button>
+      <div class="stview hide" id="cpGbView"><small id="cpGbLbl">Goodbye</small><div class="sttext" id="cpGbText"></div></div>
+      <div class="strow hide" id="cpGbBtns"><button type="button" class="cpbig" id="cpGbAgain">Roll again</button><button type="button" class="cpbig stcopy" id="cpGbCopy">Copy</button></div>
+      <button type="button" class="ghost hide" id="cpGbSave" style="width:100%;min-height:46px">Save this one</button>
+      <button type="button" class="btn" id="cpGbMine" style="width:100%;min-height:50px">My saved goodbyes</button>
+      <p class="cpsub hide" id="cpGbMsg"></p>
     </section>
 
     <div class="cprow" data-tab="build"><button type="button" class="ghost" id="cpClear">New caller (clear the notes)</button></div>
@@ -2566,11 +2585,15 @@ function autoSeason(){const {year:y,month:m,day:d}=torontoDate(),t=Date.UTC(y,m-
  const ea=easterOf(y).getTime();if(t>=ea-2*D&&t<=ea+D)return 'easter';
  if(m===10){const first=new Date(Date.UTC(y,9,1)).getUTCDay(),mon2=1+((8-first)%7)+7;if(d>=mon2-3&&d<=mon2)return 'thanksgiving';if(d>=15)return 'halloween'}
  const md=m*100+d;return md>=321&&md<=620?'spring':md>=621&&md<=921?'summer':md>=922&&md<=1220?'fall':'winter'}
-const seasonPick=()=>{const v=ls('htl_cp_season');return v==='auto'||SEASONS[v]?v:'off'};
-const seasonNow=()=>{const v=seasonPick();return v==='off'?'':v==='auto'?autoSeason():v};
-function drawSeason(){const sel=$('#cpSeason'),a=autoSeason();sel.innerHTML=`<option value="off">Off</option><option value="auto">Auto (${esc(SEASONS[a][0])} now)</option>`+Object.keys(SEASONS).map(k=>`<option value="${k}">${esc(SEASONS[k][0])}</option>`).join('');sel.value=seasonPick()}
-$('#cpSeason').onchange=e=>{ls('htl_cp_season',e.target.value);drawSeason()};
-function seasonRule(){const k=seasonNow();return k?` THE TIME OF YEAR: it's ${SEASONS[k][1]}. Let it color the session lightly, the way a real domme lets the time of year slip into what she'd say anyway: a passing touch, or a framing she uses once or twice, in her own voice. She never announces a theme, never calls it seasonal or themed, and it never takes over what he's into.`:''}
+const seasonSel=()=>{let v=ls('htl_cp_season');if(typeof v==='string')v=[v];return Array.isArray(v)?v.filter(x=>x==='auto'||SEASONS[x]):[]};
+const seasonKeys=()=>{const out=[];seasonSel().forEach(x=>{const k=x==='auto'?autoSeason():x;if(!out.includes(k))out.push(k)});return out};
+const seasonNames=keys=>keys.map(k=>SEASONS[k]?SEASONS[k][0]:k).join(' + ');
+function drawSeason(){const sel=seasonSel(),a=autoSeason(),box=$('#cpSeason');
+ $('#cpSeasonBtn').textContent='Season: '+(sel.length?sel.map(x=>x==='auto'?'Auto ('+SEASONS[a][0]+')':SEASONS[x][0]).join(' + '):'Off')+(box.classList.contains('hide')?' \u25BE':' \u25B4');
+ box.innerHTML=`<button type="button" data-se="off" aria-pressed="${!sel.length}">Off</button><button type="button" data-se="auto" aria-pressed="${sel.includes('auto')}">Auto (${esc(SEASONS[a][0])} now)</button>`+Object.keys(SEASONS).map(k=>`<button type="button" data-se="${k}" aria-pressed="${sel.includes(k)}">${esc(SEASONS[k][0])}</button>`).join('')}
+$('#cpSeasonBtn').onclick=()=>{const box=$('#cpSeason');box.classList.toggle('hide');$('#cpSeasonBtn').setAttribute('aria-expanded',!box.classList.contains('hide'));drawSeason()};
+$('#cpSeason').onclick=e=>{const b=e.target.closest('[data-se]');if(!b)return;const k=b.dataset.se;let v=seasonSel();v=k==='off'?[]:v.includes(k)?v.filter(x=>x!==k):v.concat(k);ls('htl_cp_season',v);drawSeason()};
+function seasonRule(){const k=seasonKeys();return k.length?` THE TIME OF YEAR: it's ${k.map(x=>SEASONS[x][1]).join('; and ')}. Let it color the session lightly, the way a real domme lets the time of year slip into what she'd say anyway: a passing touch, or a framing she uses once or twice, in her own voice. She never announces a theme, never calls it seasonal or themed, and it never takes over what he's into.`:''}
 function subVoice(){const v=String((S.settings||{}).subVoice||'').trim();return v?` HOW SHE SPEAKS TO HIM, in her own words (follow this on top of everything above):\n"""${v.slice(0,2000)}"""`:''}
 function hist(kind,text){logClient(kind,text);const h=ls('htl_cp_hist')||[];h.unshift({id:Date.now(),kind,notes:st.notes.trim(),text,d:Date.now()});ls('htl_cp_hist',h.slice(0,10));drawHist()}
 function drawHist(){const h=ls('htl_cp_hist')||[];$('#cpHistBox').classList.toggle('hide',!h.length);$('#cpHist').innerHTML=h.map((x,i)=>`<div class="it"><b>${x.kind==='script'?'Script':x.kind==='pivot'?'Pivot lines':x.kind==='pillow'?'Pillow talk':x.kind==='story'?'Story':x.kind==='greeting'?'Hello':'Prompt'} · ${esc(new Date(x.d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</b><p>${esc((x.notes||'').slice(0,140))}</p><div class="cprow"><button type="button" class="btn" data-hc="${i}">Copy it</button><button type="button" class="ghost" data-hs="${i}">Show it</button></div></div>`).join('')}
@@ -2855,7 +2878,7 @@ const hiVibe=()=>modesOn().concat(hsOn()).sort().join('+')||'any';
 const toneName=()=>modesOn().map(x=>MODES[x][0]).concat(hsOn().map(x=>HSTYLES[x][0])).join(' + ')||'Any mode';
 const hiKept=()=>ls('htl_cp_hibank')||[];
 let hiCur='',hiItem=null,hiBusy=false,askQ=[],askCur='',askItem=null,askBusy=false,keptIdx={hello:-1,ask:-1};
-function drawHi(){drawMode();drawHs();drawSeason();drawDo();const k=hiKept();['hello','ask'].forEach(x=>{const n=k.filter(y=>y.kind===x).length,b=$(x==='hello'?'#cpHiQuick':'#cpAskQuick');b.textContent=`From my kept ones${n?' ('+n+')':''}`})}
+function drawHi(){drawMode();drawHs();drawSeason();drawDo();drawTk();drawGb();const k=hiKept();['hello','ask'].forEach(x=>{const n=k.filter(y=>y.kind===x).length,b=$(x==='hello'?'#cpHiQuick':'#cpAskQuick');b.textContent=`From my kept ones${n?' ('+n+')':''}`})}
 function hiMsg(t){const m=$('#cpHiMsg');m.textContent=t||'';m.classList.toggle('hide',!t)}
 function askMsg(t){const m=$('#cpAskMsg');m.textContent=t||'';m.classList.toggle('hide',!t)}
 function showHi(item,lbl){hiItem=item;const beats=item.beats||[['Your opening',item.text]];$('#cpHiLbl').textContent=lbl;$('#cpHiText').innerHTML=beats.map(([h,t])=>`<div><small>${esc(h)}</small>${esc(t)}</div>`).join('');hiCur=beats.map(x=>x[1]).join('\n\n');$('#cpHiView').classList.remove('hide');$('#cpHiBtns').classList.remove('hide');$('#cpHiRoll').classList.add('hide');const kb=$('#cpHiKeep');kb.classList.toggle('hide',!!item.kept);kb.textContent='Keep this one'}
@@ -2911,7 +2934,7 @@ $('#cpHiRoll').onclick=rollHi;$('#cpHiAgain').onclick=rollHi;$('#cpHiQuick').onc
 $('#cpAskGo').onclick=askRoll;$('#cpAskAgain').onclick=askRoll;$('#cpAskQuick').onclick=()=>fromKept('ask');$('#cpAskCopy').onclick=e=>htlCopy(askCur,e.currentTarget);$('#cpAskKeep').onclick=e=>keep(askItem,e.currentTarget);
 // what she's doing right now, for "how are you, goddess?"
 const doBank=()=>ls('htl_cp_doing')||[];let doQ=[],doCur='',doItem=null,doBusy=false,doIdx=-1,doArm=0;
-const doKey=()=>hiVibe()+'|'+(seasonNow()||'none')+'|'+st.sess.slice().sort().join(',');
+const doKey=()=>hiVibe()+'|'+(seasonKeys().join('+')||'none')+'|'+st.sess.slice().sort().join(',');
 const FIN_RX=/findom|fin ?dom|tribute|pay ?pig|cash|money|wallet|drain|spoil|blackmail|human atm|sugar/i;
 function doMsg(t){const m=$('#cpDoMsg');m.textContent=t||'';m.classList.toggle('hide',!t)}
 function drawDo(){const n=doBank().length;$('#cpDoMine').textContent=`My saved ones${n?' ('+n+')':''}`}
@@ -2920,26 +2943,83 @@ async function doRoll(){const k=doKey(),q=doQ.find(x=>x.key===k);if(q){doQ.splic
  if(doBusy)return;if(minorFlag(st.notes)){warn('This is only for adult callers. Nothing was made.');return}
  const ks=st.sess.length?kinksOf():[],fin=!ks.length||ks.some(x=>FIN_RX.test(x));
  const mdl=mentorReady();if(mdl===null){doMsg('Your mentor needs a model with a key, picked at the top. Your saved ones still work.');return}
- doBusy=true;doMsg('Your mentor is writing some...');$('#cpDoAgain').textContent='...';const sk=seasonNow();
+ doBusy=true;doMsg('Your mentor is writing some...');$('#cpDoAgain').textContent='...';const sk=seasonKeys().join('+');
  const ask=`${mentorIntro()}
 
 A caller has just asked her how she is, or what she's up to. She's always in the middle of something, and that's part of her power: her life goes on, and he's lucky to get a minute of it. The answer should show that she has a whole life going on, with other subs and her own plans, and isn't just sitting by the phone. Write 6 different answers she could give, each one or two short spoken sentences about what she's doing right now, said offhand and a little smug, the way a real working domme answers while she's busy with something else. Mix them up: some about other subs (something one sent her that made her laugh, a task she set someone and is waiting on, a sub she's ignoring), some about her ordinary life (getting ready to go out, lounging, doing her nails or makeup at home, cooking, a show she's watching)${fin?', and some about money (shopping online with tribute, spending a sub\'s money, picking out something expensive)':''}. Keep to things she can do while she's on the phone at home or in her car, nothing that puts her somewhere loud or public. Now and then she turns it back on him in a few words.
 ${ks.length?'He is into: '+ks.join(', ')+'. Lean the answers toward that world'+(fin?'.':', and leave money and spending out, because he isn\'t into findom.'):''}
 
 ${pv()} (her persona is her attitude, not a speech to perform.)
-${sk?"It's "+SEASONS[sk][0]+' time. Let some of the answers fit this time of year naturally, in what she is buying, getting ready for or doing, without ever announcing it.\n':''}${doCur&&doItem&&!doItem.saved?'She just used this one, so make them different:\n+doCur+\n':''}
+${sk?"It's "+seasonNames(sk.split('+'))+' time. Let some of the answers fit this time of year naturally, in what she is buying, getting ready for or doing, without ever announcing it.\n':''}${doCur&&doItem&&!doItem.saved?'She just used this one, so make them different:\n"""'+doCur+'"""\n':''}
 ${realVoice()}
 
 One per line, no numbers, no labels, no quotes, nothing else.${HUMAN}${callerVoice()} ${SAFE}`;
  try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:900});const L=String(r.text||'').split(/\n+/).map(x=>x.replace(/^[\s*#\d.)-]+/,'').replace(/^["“]|["”]$/g,'').trim()).filter(x=>x.length>8);if(!L.length)throw new Error('empty');
-  const m=mName(mdl),lbl=`Your mentor · ${m} · ${toneName()}${sk?' · '+SEASONS[sk][0]:''}`,items=L.map(t=>({kind:'doing',key:k,season:sk,tone:hiVibe(),text:t,model:m,lbl}));doQ=doQ.filter(x=>x.key!==k).concat(items.slice(1));doMsg('');doShow(items[0],lbl);hist('greeting',items[0].text)}
+  const m=mName(mdl),lbl=`Your mentor · ${m} · ${toneName()}${sk?' · '+seasonNames(sk.split('+')):''}`,items=L.map(t=>({kind:'doing',key:k,season:sk,tone:hiVibe(),text:t,model:m,lbl}));doQ=doQ.filter(x=>x.key!==k).concat(items.slice(1));doMsg('');doShow(items[0],lbl);hist('greeting',items[0].text)}
  catch(e){doMsg(errLine(e)+' Your saved ones still work.')}finally{doBusy=false;$('#cpDoAgain').textContent='Roll again'}}
-function doMine(){const all=doBank(),sk=seasonNow(),same=all.filter(x=>(x.season||'')===(sk||'')),list=same.length?same:all;if(!list.length){doMsg('Nothing saved yet. Tap Save this one on answers you like.');return}
- doMsg('');doIdx=(doIdx+1)%list.length;const x=list[doIdx];doShow({...x,saved:1},`Saved · ${x.model||'yours'}${x.season&&SEASONS[x.season]?' · '+SEASONS[x.season][0]:''}`)}
+function doMine(){const all=doBank(),sk=seasonKeys().join('+'),same=all.filter(x=>(x.season||'')===(sk||'')),list=same.length?same:all;if(!list.length){doMsg('Nothing saved yet. Tap Save this one on answers you like.');return}
+ doMsg('');doIdx=(doIdx+1)%list.length;const x=list[doIdx];doShow({...x,saved:1},`Saved · ${x.model||'yours'}${x.season?' · '+seasonNames(x.season.split('+')):''}`)}
 $('#cpDoGo').onclick=doRoll;$('#cpDoAgain').onclick=doRoll;$('#cpDoMine').onclick=doMine;$('#cpDoCopy').onclick=e=>htlCopy(doCur,e.currentTarget);
 $('#cpDoSave').onclick=e=>{const b=e.currentTarget;if(!doItem)return;
  if(doItem.saved){if(!doArm){doArm=1;b.textContent='Tap again to remove';return}ls('htl_cp_doing',doBank().filter(y=>y.text!==doItem.text));doItem={...doItem,saved:0};b.textContent='Removed';drawDo();return}
  const k=doBank();if(!k.some(y=>y.text===doItem.text)){k.unshift({text:doItem.text,season:doItem.season||'',tone:doItem.tone,model:doItem.model,d:Date.now()});ls('htl_cp_doing',k.slice(0,200))}b.textContent='Saved';drawDo()};
+// sub tasks: things she gives him to do, for her amusement
+const tkBank=()=>ls('htl_cp_tasks')||[];let tkQ=[],tkCur='',tkItem=null,tkBusy=false;
+const tkKey=()=>hiVibe()+'|'+(seasonKeys().join('+')||'none')+'|'+st.sess.slice().sort().join(',');
+function tkMsg(t){const m=$('#cpTkMsg');m.textContent=t||'';m.classList.toggle('hide',!t)}
+function drawTk(){const k=tkBank();$('#cpTkBankSum').textContent=`My tasks${k.length?' ('+k.length+')':''}`;$('#cpTkBank').innerHTML=k.length?k.map((x,i)=>`<div class="hitem"><div>${esc(x.text)}</div><small>${x.own?'Yours':'Your mentor · '+esc(x.model||'')}${x.season?' · '+esc(seasonNames(x.season.split('+'))):''}</small><div class="strow"><button type="button" class="ghost" data-tkcopy="${i}">Copy</button><button type="button" class="ghost" data-tkdel="${i}">Remove</button></div></div>`).join(''):'<p class="cpsub">Nothing saved yet. Save tasks you roll, or add your own below.</p>'}
+function tkShow(item,lbl){tkItem=item;tkCur=item.text;$('#cpTkText').textContent=item.text;$('#cpTkLbl').textContent=lbl;$('#cpTkView').classList.remove('hide');$('#cpTkBtns').classList.remove('hide');$('#cpTkGo').classList.add('hide');const sb=$('#cpTkSave');sb.classList.remove('hide');sb.textContent=tkBank().some(y=>y.text===item.text)?'Saved':'Save this one'}
+const TASK_SAFE=' TASK SAFETY, always: the tasks humiliate him, they never harm him. Everything stays private and legal. Anything cold or outdoors lasts seconds, a minute at most, and snow or ice only ever touches skin for a moment, never held or left against it, and never long enough to hurt or numb. Outdoor tasks happen only in his own private space where nobody can see him: never in public, never where neighbours or passers-by could see, and never involving anyone who hasn\'t agreed to it. Nothing that injures him, restricts his breathing or puts him in danger: no heat, flame or burning, no sharp objects, nothing around his neck, no choking, no unsafe substances, nothing while driving.';
+async function tkRoll(){const k=tkKey(),q=tkQ.find(x=>x.key===k);if(q){tkQ.splice(tkQ.indexOf(q),1);tkMsg('');tkShow(q,q.lbl);return}
+ if(tkBusy)return;if(minorFlag(st.notes)){warn('This is only for adult callers. Nothing was made.');return}
+ const mdl=mentorReady();if(mdl===null){tkMsg('Your mentor needs a model with a key, picked at the top. Your saved tasks still work.');return}
+ tkBusy=true;tkMsg('Your mentor is writing some...');$('#cpTkAgain').textContent='...';const ks=st.sess.length?kinksOf():[],sk=seasonKeys();
+ const ask=`${mentorIntro()}
+
+She wants to give the caller a task: something he has to do for her amusement, during the call or after it, and report back on. Write 6 different tasks she could give him, each one or two short spoken sentences, said straight to him as an order or framed for her own amusement, in her own voice. Mix the kinds: lines to write, embarrassing things to wear or do at home, small rituals of obedience, things to confess or show her, quick physical tasks. Make them the kind of thing a real domme hands out and laughs about later, specific enough that he knows exactly what to do.
+
+${pv()} (her persona is her attitude, not a speech to perform.)
+${ks.length?'He is into: '+ks.join(', ')+'. Lean the tasks toward that.\n':''}${sk.length?"It's "+seasonNames(sk)+' time. Some tasks can fit this time of year naturally, without announcing it.\n':''}${tkCur&&tkItem?'She just used this one, so make them different:\n"""'+tkCur+'"""\n':''}
+${realVoice()}
+
+One per line, no numbers, no labels, no quotes, nothing else.${TASK_SAFE}${HUMAN}${callerVoice()} ${SAFE}`;
+ try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:900});const L=String(r.text||'').split(/\n+/).map(x=>x.replace(/^[\s*#\d.)-]+/,'').replace(/^["“]|["”]$/g,'').trim()).filter(x=>x.length>8);if(!L.length)throw new Error('empty');
+  const m=mName(mdl),se=sk.join('+'),lbl=`Your mentor · ${m} · ${toneName()}${se?' · '+seasonNames(sk):''}`,items=L.map(t=>({key:k,season:se,text:t,model:m,lbl}));tkQ=tkQ.filter(x=>x.key!==k).concat(items.slice(1));tkMsg('');tkShow(items[0],lbl);hist('greeting',items[0].text)}
+ catch(e){tkMsg(errLine(e)+' Your saved tasks still work.')}finally{tkBusy=false;$('#cpTkAgain').textContent='Roll again'}}
+$('#cpTkGo').onclick=tkRoll;$('#cpTkAgain').onclick=tkRoll;$('#cpTkCopy').onclick=e=>htlCopy(tkCur,e.currentTarget);
+$('#cpTkSave').onclick=e=>{if(!tkItem)return;const k=tkBank();if(!k.some(y=>y.text===tkItem.text)){k.unshift({text:tkItem.text,season:tkItem.season||'',model:tkItem.model,d:Date.now()});ls('htl_cp_tasks',k.slice(0,300))}e.currentTarget.textContent='Saved';drawTk()};
+$('#cpTkOwnSave').onclick=e=>{const t=$('#cpTkOwn').value.trim();if(!t){$('#cpTkOwn').focus();return}if(minorFlag(t)){warn('This is only for adult callers. Nothing was saved.');return}const k=tkBank();k.unshift({text:t,own:1,d:Date.now()});ls('htl_cp_tasks',k.slice(0,300));$('#cpTkOwn').value='';e.currentTarget.textContent='Saved';setTimeout(()=>e.currentTarget.textContent='Save to my tasks',1500);drawTk();$('#cpTkBankBox').open=true};
+let tkArm=-1;$('#cpTkBank').onclick=e=>{const c=e.target.closest('[data-tkcopy]'),d=e.target.closest('[data-tkdel]');const k=tkBank();
+ if(c){htlCopy(k[+c.dataset.tkcopy].text,c);return}
+ if(d){const i=+d.dataset.tkdel;if(tkArm!==i){tkArm=i;d.textContent='Tap again to remove';return}tkArm=-1;k.splice(i,1);ls('htl_cp_tasks',k);drawTk()}};
+// goodbye: end the call on a cliffhanger so he calls back
+const gbBank=()=>ls('htl_cp_bye')||[];let gbQ=[],gbCur='',gbItem=null,gbBusy=false,gbIdx=-1,gbArm=0;
+const gbKey=()=>hiVibe()+'|'+(seasonKeys().join('+')||'none')+'|'+st.sess.slice().sort().join(',');
+function gbMsg(t){const m=$('#cpGbMsg');m.textContent=t||'';m.classList.toggle('hide',!t)}
+function drawGb(){const n=gbBank().length;$('#cpGbMine').textContent=`My saved goodbyes${n?' ('+n+')':''}`}
+function gbShow(item,lbl){gbItem=item;gbCur=item.text;gbArm=0;$('#cpGbText').textContent=item.text;$('#cpGbLbl').textContent=lbl;$('#cpGbView').classList.remove('hide');$('#cpGbBtns').classList.remove('hide');$('#cpGbGo').classList.add('hide');const sb=$('#cpGbSave');sb.classList.remove('hide');sb.textContent=item.saved?'Remove from saved':gbBank().some(y=>y.text===item.text)?'Saved':'Save this one'}
+async function gbRoll(){const k=gbKey(),q=gbQ.find(x=>x.key===k);if(q){gbQ.splice(gbQ.indexOf(q),1);gbMsg('');gbShow(q,q.lbl);return}
+ if(gbBusy)return;if(minorFlag(st.notes)){warn('This is only for adult callers. Nothing was made.');return}
+ const mdl=mentorReady();if(mdl===null){gbMsg('Your mentor needs a model with a key, picked at the top. Your saved goodbyes still work.');return}
+ gbBusy=true;gbMsg('Your mentor is writing some...');$('#cpGbAgain').textContent='...';const ks=st.sess.length?kinksOf():[],sk=seasonKeys();
+ const ask=`${mentorIntro()}
+
+The call is ending and she's the one wrapping it up. She never just hangs up on him, because then he won't come back. She leaves him on a cliffhanger: something unfinished, something she was about to make him do, something she's saving for next time or something she'll tell him only when he calls again, so he can't stop thinking about it and has to call back to find out. Write 6 different ways she could end the call, each two or three short spoken sentences, said straight to him in her own voice, offhand and sure of herself, ending with the hook that leaves him wanting the next call. She doesn't beg him to call back or sell anything; she just makes it obvious he will.
+
+${pv()} (her persona is her attitude, not a speech to perform.)
+${st.notes.trim()?'What she knows about him so far:\n"""'+st.notes.trim()+'"""\n':''}${ks.length?'He is into: '+ks.join(', ')+'. Hook him with what comes next in that.\n':''}${sk.length?"It's "+seasonNames(sk)+' time. Some can tie the next call to this time of year naturally, without announcing it.\n':''}${gbCur&&gbItem&&!gbItem.saved?'She just used this one, so make them different:\n"""'+gbCur+'"""\n':''}
+${realVoice()}
+
+One per line, no numbers, no labels, no quotes, nothing else.${HUMAN}${callerVoice()} ${SAFE}`;
+ try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:900});const L=String(r.text||'').split(/\n+/).map(x=>x.replace(/^[\s*#\d.)-]+/,'').replace(/^["“]|["”]$/g,'').trim()).filter(x=>x.length>8);if(!L.length)throw new Error('empty');
+  const m=mName(mdl),se=sk.join('+'),lbl=`Your mentor · ${m} · ${toneName()}${se?' · '+seasonNames(sk):''}`,items=L.map(t=>({key:k,season:se,tone:hiVibe(),text:t,model:m,lbl}));gbQ=gbQ.filter(x=>x.key!==k).concat(items.slice(1));gbMsg('');gbShow(items[0],lbl);hist('greeting',items[0].text)}
+ catch(e){gbMsg(errLine(e)+' Your saved goodbyes still work.')}finally{gbBusy=false;$('#cpGbAgain').textContent='Roll again'}}
+function gbMine(){const all=gbBank(),sk=seasonKeys().join('+'),same=all.filter(x=>(x.season||'')===sk),list=same.length?same:all;if(!list.length){gbMsg('Nothing saved yet. Tap Save this one on goodbyes you like.');return}
+ gbMsg('');gbIdx=(gbIdx+1)%list.length;const x=list[gbIdx];gbShow({...x,saved:1},`Saved · ${x.model||'yours'}${x.season?' · '+seasonNames(x.season.split('+')):''}`)}
+$('#cpGbGo').onclick=gbRoll;$('#cpGbAgain').onclick=gbRoll;$('#cpGbMine').onclick=gbMine;$('#cpGbCopy').onclick=e=>htlCopy(gbCur,e.currentTarget);
+$('#cpGbSave').onclick=e=>{const b=e.currentTarget;if(!gbItem)return;
+ if(gbItem.saved){if(!gbArm){gbArm=1;b.textContent='Tap again to remove';return}ls('htl_cp_bye',gbBank().filter(y=>y.text!==gbItem.text));gbItem={...gbItem,saved:0};b.textContent='Removed';drawGb();return}
+ const k=gbBank();if(!k.some(y=>y.text===gbItem.text)){k.unshift({text:gbItem.text,season:gbItem.season||'',tone:gbItem.tone,model:gbItem.model,d:Date.now()});ls('htl_cp_bye',k.slice(0,200))}b.textContent='Saved';drawGb()};
 $('#cpHiOwnSave').onclick=e=>{const t=$('#cpHiOwn').value.trim();if(!t){$('#cpHiOwn').focus();return}if(minorFlag(t)){warn('This is only for adult callers. Nothing was saved.');return}const k=hiKept();k.unshift({kind:$('#cpHiOwnK').value,tone:hiVibe(),text:t,own:1,d:Date.now()});ls('htl_cp_hibank',k.slice(0,200));$('#cpHiOwn').value='';e.currentTarget.textContent='Saved';setTimeout(()=>e.currentTarget.textContent='Save',1400);drawHi()};
 
 function tab(t){if(t==='sto'){if(!st.his||st.hisAuto){st.his=st.notes;st.hisAuto=true;sv()}$('#cpStHis').value=st.his||'';try{drawSw()}catch(e){}}cp.dataset.tab=t;document.querySelectorAll('#cpTabs [data-tab-go]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tabGo===t));cp.scrollTop=0;warn('')}
