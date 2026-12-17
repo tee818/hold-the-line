@@ -107,6 +107,7 @@ body.cpon{overflow:hidden}
 .cpmodel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}
 .cpmodel select{flex:1 1 220px;min-height:44px;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;border:1.5px solid rgba(255,255,255,.3);padding:0 10px;font-size:15px}
 .cpmodel select{font-size:18px;min-height:52px}
+.cpseason select{flex:0 1 auto;min-height:44px;font-size:16px;border-radius:999px}.cp[data-tab=hi] .cpseason,.cp[data-tab=piv] .cpseason{display:none!important}
 .cpmodel.cptop{padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);font-weight:700}
 .cprow{display:flex;gap:8px;flex-wrap:wrap}
 .cprow .ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff;min-height:44px}
@@ -197,6 +198,7 @@ select option:checked{background-color:#ff3d7f!important;color:#fff!important}
     <div class="cpmodel cptop"><label for="cpModel">Your mentor's model</label><select id="cpModel"></select></div>
     <div class="cpmode"><div class="cpsub" style="margin:0;font-weight:700;color:#fff">Her mode <span style="font-weight:400;color:#f3b6c7">(tap one or more)</span></div><div class="hivibe" id="cpMode" role="group" aria-label="Her mode"><button type="button" data-mode="nurturing">Nurturing</button><button type="button" data-mode="sensual">Sensual</button><button type="button" data-mode="cruel">Cruel</button><button type="button" data-mode="bratty">Bratty</button><button type="button" data-mode="superior">Superior</button></div></div>
     <p class="cpwarn hide" id="cpWarn"></p>
+    <div class="cpmodel cpseason"><label for="cpSeason">Season:</label><select id="cpSeason" aria-label="Season for scripts, stories and pillow talk"></select></div>
 
     <section data-tab="build" class="cpcard cpA" aria-labelledby="cpAH">
       <h3 id="cpAH">Prompt for Grok or your mini apps<small>One clean prompt to paste there.</small></h3>
@@ -271,6 +273,14 @@ select option:checked{background-color:#ff3d7f!important;color:#fff!important}
       <button type="button" class="ghost hide" id="cpHiKeep" style="width:100%;min-height:46px">Keep this one</button>
       <button type="button" class="btn" id="cpHiQuick" style="width:100%;min-height:50px">From my kept ones</button>
       <p class="cpsub hide" id="cpHiMsg"></p>
+      <h3 style="margin:14px 0 0;font-size:18px">What I'm doing</h3>
+      <p class="cpsub" style="margin:0">For when he asks how you are.</p>
+      <button type="button" class="cpbig hiroll" id="cpDoGo">Roll what I'm doing</button>
+      <div class="stview hide" id="cpDoView"><small id="cpDoLbl">What I'm doing</small><div class="sttext" id="cpDoText"></div></div>
+      <div class="strow hide" id="cpDoBtns"><button type="button" class="cpbig" id="cpDoAgain">Roll again</button><button type="button" class="cpbig stcopy" id="cpDoCopy">Copy</button></div>
+      <button type="button" class="ghost hide" id="cpDoSave" style="width:100%;min-height:46px">Save this one</button>
+      <button type="button" class="btn" id="cpDoMine" style="width:100%;min-height:50px">My saved ones</button>
+      <p class="cpsub hide" id="cpDoMsg"></p>
       <h3 style="margin:14px 0 0;font-size:18px">Find out what he's into</h3>
       <button type="button" class="cpbig hiroll" id="cpAskGo">Ask what he's into</button>
       <div class="stview hide" id="cpAskView"><small id="cpAskLbl">Ask him</small><div class="sttext" id="cpAskText"></div></div>
@@ -2548,6 +2558,19 @@ function realVoice(n=10){const xr=shuf(XR).slice(0,n).map(r=>`He said "${r[0]}".
 const TALK=` She sounds like what she is: a real, working domme talking to a sub the way she actually talks, with the same attitude as the real domme replies she gathered. Real means plain and a little offhand, short, natural phrasing with contractions, dominant without trying to sound dominant, unimpressed when he hasn't earned more. No fantasy-domme act: no grand villain lines, no theatrical menace, no taglines, no grand welcome, no announcing who she is, her reputation or her rules, no mystique or legend framing (nothing like "you found me", "the one they whisper about", "welcome"), no psychic or mystical knowing (nothing like "I knew you'd come", "I felt it"), no narrating her own body or pulse when she's just talking to him, no "I'm not here to..." declarations, no lines about whether his name deserves to be in her mouth, no poetic one-liners, no dramatic fragments, and no purple prose. If a line sounds like a movie trailer, a perfume ad or an Instagram caption, it's wrong. Lush writing belongs only when she's describing bodies or the fantasy. Practical only: she says these lines on a phone call, so no emoji, abbreviations or texting shorthand, and every line is easy to say.`;
 const HUMAN=' HOW SHE SOUNDS:'+TALK;
 function callerVoice(){return modeRule()+subVoice()}
+const SEASONS={christmas:['Christmas','Christmas: naughty or nice, gifts and what he does or doesn\'t deserve, the holidays, the cold outside'],newyear:["New Year's","New Year's: resolutions, starting the year under her, counting down, what he owes her this year"],valentine:["Valentine's Day","Valentine's Day: being her valentine, gifts and devotion, being alone or with the wrong person on the day"],stpatrick:["St. Patrick's Day","St. Patrick's Day: luck, wearing green, a drink or two"],easter:['Easter','Easter: the long weekend, treats and hunting for them, chocolate, spring'],thanksgiving:['Thanksgiving','Thanksgiving: the gratitude he owes her, the long weekend, family dinner he sneaks away from'],halloween:['Halloween','Halloween: costumes, masks, tricks and treats, a little fright'],winter:['Winter','winter: the cold, staying in, long dark nights'],spring:['Spring','spring: warming up, restless, getting out again'],summer:['Summer','summer: heat, sweat, sun, wearing less'],fall:['Fall','fall: cooling off, cozy nights in, back to routine']};
+function torontoDate(){try{const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).forEach(x=>p[x.type]=+x.value);return p}catch(e){const d=new Date();return {year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate()}}}
+function easterOf(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(Date.UTC(y,mo-1,da))}
+function autoSeason(){const {year:y,month:m,day:d}=torontoDate(),t=Date.UTC(y,m-1,d),D=864e5;
+ if((m===12&&d===31)||(m===1&&d<=2))return 'newyear';if(m===12&&d<=30)return 'christmas';if(m===2&&d<=14)return 'valentine';if(m===3&&d>=15&&d<=17)return 'stpatrick';
+ const ea=easterOf(y).getTime();if(t>=ea-2*D&&t<=ea+D)return 'easter';
+ if(m===10){const first=new Date(Date.UTC(y,9,1)).getUTCDay(),mon2=1+((8-first)%7)+7;if(d>=mon2-3&&d<=mon2)return 'thanksgiving';if(d>=15)return 'halloween'}
+ const md=m*100+d;return md>=321&&md<=620?'spring':md>=621&&md<=921?'summer':md>=922&&md<=1220?'fall':'winter'}
+const seasonPick=()=>{const v=ls('htl_cp_season');return v==='off'||SEASONS[v]?v:'auto'};
+const seasonNow=()=>{const v=seasonPick();return v==='off'?'':v==='auto'?autoSeason():v};
+function drawSeason(){const sel=$('#cpSeason'),a=autoSeason();sel.innerHTML=`<option value="auto">${esc(SEASONS[a][0])} (auto)</option><option value="off">Off</option>`+Object.keys(SEASONS).map(k=>`<option value="${k}">${esc(SEASONS[k][0])}</option>`).join('');sel.value=seasonPick()}
+$('#cpSeason').onchange=e=>{ls('htl_cp_season',e.target.value);drawSeason()};
+function seasonRule(){const k=seasonNow();return k?` THE TIME OF YEAR: it's ${SEASONS[k][1]}. Let it color the session lightly, the way a real domme lets the time of year slip into what she'd say anyway: a passing touch, or a framing she uses once or twice, in her own voice. She never announces a theme, never calls it seasonal or themed, and it never takes over what he's into.`:''}
 function subVoice(){const v=String((S.settings||{}).subVoice||'').trim();return v?` HOW SHE SPEAKS TO HIM, in her own words (follow this on top of everything above):\n"""${v.slice(0,2000)}"""`:''}
 function hist(kind,text){logClient(kind,text);const h=ls('htl_cp_hist')||[];h.unshift({id:Date.now(),kind,notes:st.notes.trim(),text,d:Date.now()});ls('htl_cp_hist',h.slice(0,10));drawHist()}
 function drawHist(){const h=ls('htl_cp_hist')||[];$('#cpHistBox').classList.toggle('hide',!h.length);$('#cpHist').innerHTML=h.map((x,i)=>`<div class="it"><b>${x.kind==='script'?'Script':x.kind==='pivot'?'Pivot lines':x.kind==='pillow'?'Pillow talk':x.kind==='story'?'Story':x.kind==='greeting'?'Hello':'Prompt'} · ${esc(new Date(x.d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</b><p>${esc((x.notes||'').slice(0,140))}</p><div class="cprow"><button type="button" class="btn" data-hc="${i}">Copy it</button><button type="button" class="ghost" data-hs="${i}">Show it</button></div></div>`).join('')}
@@ -2556,7 +2579,7 @@ function placeCont(after){const c=$('#cpCont');if(after&&c.previousElementSiblin
 function showOut(ta,btn,t){const a=$(ta),fresh=a.classList.contains('hide')||!a.value;if(ta==='#cpOut'||ta==='#cpScript')placeCont(a.closest('section'));a.value=t;a.classList.remove('hide');$(btn).classList.remove('hide');a.style.height='auto';a.style.height=Math.min(a.scrollHeight+6,window.innerHeight*.7)+'px';if(fresh||ta==='#cpPOut')setTimeout(()=>{try{a.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},30)}
 // a plain prompt built right here, for when the AI isn't set up or doesn't answer
 function localPrompt(){const p=persona(),f=facts(),L=f.L,sess=st.sess.length?st.sess.map(tagLong).join(', '):'whatever session fits what he\'s into';
-  return `Write me a ${L.m}-minute phone session script that weaves these together into one flowing session: ${sess}. The script should run about ${words(L.m)} words, and I'll read it out loud, live, to a caller on my adult phone line. I'm ${p.name}; he calls me ${p.title}. Write it in first person as me, talking straight to him.\n\nWhat I know about him: ${st.notes.trim()||'not much yet'}.\n\nMy voice: ${p.voice||'low, slow, superior and seductive'}. Use his name and the kinks he named. Build it in stages: a slow, teasing opening, a build, a peak, and a close that leaves him wanting to call back. Short spoken lines, no headings, no narration. Mark delivery cues in brackets, like [slow], [breathe], [whisper], [pause], [laugh softly].${L.m>20?' It is long, so write it in parts of about 15 minutes each, stop each part at a natural pause, and wait for me to say continue.':''}${st.vibe.length?' My vibe: '+st.vibe.join(', ')+'.':''}${st.int?' Intensity: '+(CP_INT.find(x=>x[0]===st.int)||['',''])[1]+'.':''} ${BASE} ${SAFE}${styleRule()}`}
+  return `Write me a ${L.m}-minute phone session script that weaves these together into one flowing session: ${sess}. The script should run about ${words(L.m)} words, and I'll read it out loud, live, to a caller on my adult phone line. I'm ${p.name}; he calls me ${p.title}. Write it in first person as me, talking straight to him.\n\nWhat I know about him: ${st.notes.trim()||'not much yet'}.\n\nMy voice: ${p.voice||'low, slow, superior and seductive'}. Use his name and the kinks he named. Build it in stages: a slow, teasing opening, a build, a peak, and a close that leaves him wanting to call back. Short spoken lines, no headings, no narration. Mark delivery cues in brackets, like [slow], [breathe], [whisper], [pause], [laugh softly].${L.m>20?' It is long, so write it in parts of about 15 minutes each, stop each part at a natural pause, and wait for me to say continue.':''}${st.vibe.length?' My vibe: '+st.vibe.join(', ')+'.':''}${st.int?' Intensity: '+(CP_INT.find(x=>x[0]===st.int)||['',''])[1]+'.':''} ${BASE} ${SAFE}${styleRule()}${seasonRule()}`}
 let busyA=false,busyB=false;
 $('#cpMake').onclick=async()=>{if(busyA||!ready())return;const b=$('#cpMake'),h=$('#cpHeard');
   if(!SAM){showOut('#cpOut','#cpCopy',localPrompt());h.textContent='Your mentor isn\'t connected, so this one is built straight from your notes. Add a key in Personas & settings for her version.';h.classList.remove('hide');hist('prompt',$('#cpOut').value);return}
@@ -2575,7 +2598,7 @@ The prompt you write must, in plain direct words addressed to the script-writing
 - describe her voice and register so it sounds like her, not like an AI
 - lay out the arc for this kind of session (for JOI: pace, edges and a countdown; for tease and denial: build, edge, deny; worship: what he worships and how, part by part of her body; hypnosis: induction, deepeners, suggestions and triggers, then wake him; gooning: a long hypnotic edge with mantras; if stories are asked for, where each story lands and what it should do to him; and so on)
 - ask for a speakable script: short lines, no headings, no narration, delivery cues in brackets like [slow] [breathe] [whisper] [pause]
-- say: ${SAFE}${styleRule()}
+- say: ${SAFE}${styleRule()}${seasonRule()}
 - give it these real domme lines as the voice to match for the talk parts:
 ${realVoice(8)}
 
@@ -2627,7 +2650,7 @@ How to write it:
 - for hypnosis or trance: real hypnotic language, a smooth induction, deepeners, repetition and triggers, slow pacing with long pauses
 - short spoken lines with room to breathe; delivery cues in brackets like [slow] [breathe] [whisper] [pause] [laugh softly]; spots where she lets him answer marked [let him answer]
 - no headings, no part labels, no narration, no notes to her before or after: only the words she says and the cues
-- ${SAFE}${styleRule()}
+- ${SAFE}${styleRule()}${seasonRule()}
 
 ${realVoice(8)}`}
 async function writeLong(m,mdl,cont,prev,onPart){const n=Math.max(1,Math.ceil(m/15)),pm=Math.round(m/n),f=facts();let all='';
@@ -2702,7 +2725,7 @@ ${pv()}
 ${f.txt}
 ${his?'\nHIS STORY, what he has told her (weave these facts in, read them generously, never contradict them):\n"""'+his+'"""\n':''}${mine.length?'\nHer own real stories of this kind, for her details and voice (keep it consistent with them, never copy them word for word):\n'+mine.map(x=>'- """'+x.text.slice(0,700)+'"""').join('\n')+'\n':''}${stCur&&stMode===t?'\nShe just told this one, so make the next one different:\n"""'+stCur.slice(0,600)+'"""\n':''}
 Make it up. A short story she can tell in about a minute: 6 to 12 spoken lines, specific and vivid (a name or a nickname for the other person, a place, one detail he can't stop picturing). Weave in his story and what he's into from her notes and picks, at her vibe and exactly at the How hard she chose, deeply sensual and erotic. Build it so it plays on his ego and spikes his arousal, curiosity, jealousy and sense of danger, and end by turning it back on him, so he's left wondering what she'll do to him, or what he'll do to measure up. Delivery cues in brackets like [slow] [laugh softly] [pause] where they help. Only the words she says, nothing else. The people in it are consenting adults. She tells it the way a woman tells a friend something juicy, not like narration.
-${realVoice(6)} ${SAFE}${styleRule()}`;
+${realVoice(6)} ${SAFE}${styleRule()}${seasonRule()}`;
   try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:800});const out=String(r.text||'').trim();if(!out)throw new Error('empty');h.classList.add('hide');showStory(t==='cuck'?'Cuck story · '+((cuckWho||(partnerSaid()?'partner':'me'))==='me'?'Me':'His partner'):stName(t),out,false);hist('story',out)}
   catch(e){h.textContent=errLine(e)+' My stories still work.';h.classList.remove('hide')}
   finally{busyF=false;$('#cpStNext').textContent='Next one'}}
@@ -2772,7 +2795,7 @@ ${c.prev?'In case you lost the thread, it ended like this:\n"""'+c.prev.slice(-1
 
 ${realVoice(8)}
 
-${SAFE}${styleRule()}`;
+${SAFE}${styleRule()}${seasonRule()}`;
   showOut('#cpCOut','#cpCopyC',t);h.textContent='Paste this into the same Grok chat. It also works in a new chat.';h.classList.remove('hide');hist('prompt',t)};
 $('#cpCopyC').onclick=e=>copy($('#cpCOut').value,e.currentTarget);
 // pillow talk: after the scene, getting to know him
@@ -2806,7 +2829,7 @@ Give her, in her voice, talking straight to him, using his name if she has it an
 4. One line that leaves him wanting the next call.
 
 Plain lines she can read, with a short label before each group. Delivery cues in brackets only where they help. Nothing else before or after.
-${realVoice(6)} ${SAFE}${styleRule()}`;
+${realVoice(6)} ${SAFE}${styleRule()}${seasonRule()}`;
   try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:900});const t=String(r.text||'').trim();if(!t)throw new Error('empty');showOut('#cpEOut','#cpCopyE',t);hist('pillow',t)}
   catch(e){h.textContent=errLine(e)+' The lines below work for anyone.';h.classList.remove('hide')}
   finally{busyE=false;b.textContent='Make more about him'}};
@@ -2832,7 +2855,7 @@ const hiVibe=()=>modesOn().concat(hsOn()).sort().join('+')||'any';
 const toneName=()=>modesOn().map(x=>MODES[x][0]).concat(hsOn().map(x=>HSTYLES[x][0])).join(' + ')||'Any mode';
 const hiKept=()=>ls('htl_cp_hibank')||[];
 let hiCur='',hiItem=null,hiBusy=false,askQ=[],askCur='',askItem=null,askBusy=false,keptIdx={hello:-1,ask:-1};
-function drawHi(){drawMode();drawHs();const k=hiKept();['hello','ask'].forEach(x=>{const n=k.filter(y=>y.kind===x).length,b=$(x==='hello'?'#cpHiQuick':'#cpAskQuick');b.textContent=`From my kept ones${n?' ('+n+')':''}`})}
+function drawHi(){drawMode();drawHs();drawSeason();drawDo();const k=hiKept();['hello','ask'].forEach(x=>{const n=k.filter(y=>y.kind===x).length,b=$(x==='hello'?'#cpHiQuick':'#cpAskQuick');b.textContent=`From my kept ones${n?' ('+n+')':''}`})}
 function hiMsg(t){const m=$('#cpHiMsg');m.textContent=t||'';m.classList.toggle('hide',!t)}
 function askMsg(t){const m=$('#cpAskMsg');m.textContent=t||'';m.classList.toggle('hide',!t)}
 function showHi(item,lbl){hiItem=item;const beats=item.beats||[['Your opening',item.text]];$('#cpHiLbl').textContent=lbl;$('#cpHiText').innerHTML=beats.map(([h,t])=>`<div><small>${esc(h)}</small>${esc(t)}</div>`).join('');hiCur=beats.map(x=>x[1]).join('\n\n');$('#cpHiView').classList.remove('hide');$('#cpHiBtns').classList.remove('hide');$('#cpHiRoll').classList.add('hide');const kb=$('#cpHiKeep');kb.classList.toggle('hide',!!item.kept);kb.textContent='Keep this one'}
@@ -2886,6 +2909,37 @@ One per line, no numbers, no labels, no quotes, nothing else.${HUMAN}${callerVoi
  catch(e){askMsg(errLine(e)+' Your kept ones still work.')}finally{askBusy=false;$('#cpAskAgain').textContent='Roll again'}}
 $('#cpHiRoll').onclick=rollHi;$('#cpHiAgain').onclick=rollHi;$('#cpHiQuick').onclick=()=>fromKept('hello');$('#cpHiCopy').onclick=e=>htlCopy(hiCur,e.currentTarget);$('#cpHiKeep').onclick=e=>keep(hiItem,e.currentTarget);
 $('#cpAskGo').onclick=askRoll;$('#cpAskAgain').onclick=askRoll;$('#cpAskQuick').onclick=()=>fromKept('ask');$('#cpAskCopy').onclick=e=>htlCopy(askCur,e.currentTarget);$('#cpAskKeep').onclick=e=>keep(askItem,e.currentTarget);
+// what she's doing right now, for "how are you, goddess?"
+const doBank=()=>ls('htl_cp_doing')||[];let doQ=[],doCur='',doItem=null,doBusy=false,doIdx=-1,doArm=0;
+const doKey=()=>hiVibe()+'|'+(seasonNow()||'none')+'|'+st.sess.slice().sort().join(',');
+const FIN_RX=/findom|fin ?dom|tribute|pay ?pig|cash|money|wallet|drain|spoil|blackmail|human atm|sugar/i;
+function doMsg(t){const m=$('#cpDoMsg');m.textContent=t||'';m.classList.toggle('hide',!t)}
+function drawDo(){const n=doBank().length;$('#cpDoMine').textContent=`My saved ones${n?' ('+n+')':''}`}
+function doShow(item,lbl){doItem=item;doCur=item.text;doArm=0;$('#cpDoText').textContent=item.text;$('#cpDoLbl').textContent=lbl;$('#cpDoView').classList.remove('hide');$('#cpDoBtns').classList.remove('hide');$('#cpDoGo').classList.add('hide');const sb=$('#cpDoSave');sb.classList.remove('hide');sb.textContent=item.saved?'Remove from saved':doBank().some(y=>y.text===item.text)?'Saved':'Save this one'}
+async function doRoll(){const k=doKey(),q=doQ.find(x=>x.key===k);if(q){doQ.splice(doQ.indexOf(q),1);doMsg('');doShow(q,q.lbl);return}
+ if(doBusy)return;if(minorFlag(st.notes)){warn('This is only for adult callers. Nothing was made.');return}
+ const ks=st.sess.length?kinksOf():[],fin=!ks.length||ks.some(x=>FIN_RX.test(x));
+ const mdl=mentorReady();if(mdl===null){doMsg('Your mentor needs a model with a key, picked at the top. Your saved ones still work.');return}
+ doBusy=true;doMsg('Your mentor is writing some...');$('#cpDoAgain').textContent='...';const sk=seasonNow();
+ const ask=`${mentorIntro()}
+
+A caller has just asked her how she is, or what she's up to. She's always in the middle of something, and that's part of her power: her life goes on, and he's lucky to get a minute of it. The answer should show that she has a whole life going on, with other subs and her own plans, and isn't just sitting by the phone. Write 6 different answers she could give, each one or two short spoken sentences about what she's doing right now, said offhand and a little smug, the way a real working domme answers while she's busy with something else. Mix them up: some about other subs (something one sent her that made her laugh, a task she set someone and is waiting on, a sub she's ignoring), some about her ordinary life (getting ready to go out, lounging, doing her nails or makeup at home, cooking, a show she's watching)${fin?', and some about money (shopping online with tribute, spending a sub\'s money, picking out something expensive)':''}. Keep to things she can do while she's on the phone at home or in her car, nothing that puts her somewhere loud or public. Now and then she turns it back on him in a few words.
+${ks.length?'He is into: '+ks.join(', ')+'. Lean the answers toward that world'+(fin?'.':', and leave money and spending out, because he isn\'t into findom.'):''}
+
+${pv()} (her persona is her attitude, not a speech to perform.)
+${sk?"It's "+SEASONS[sk][0]+' time. Let some of the answers fit this time of year naturally, in what she is buying, getting ready for or doing, without ever announcing it.\n':''}${doCur&&doItem&&!doItem.saved?'She just used this one, so make them different:\n+doCur+\n':''}
+${realVoice()}
+
+One per line, no numbers, no labels, no quotes, nothing else.${HUMAN}${callerVoice()} ${SAFE}`;
+ try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:900});const L=String(r.text||'').split(/\n+/).map(x=>x.replace(/^[\s*#\d.)-]+/,'').replace(/^["“]|["”]$/g,'').trim()).filter(x=>x.length>8);if(!L.length)throw new Error('empty');
+  const m=mName(mdl),lbl=`Your mentor · ${m} · ${toneName()}${sk?' · '+SEASONS[sk][0]:''}`,items=L.map(t=>({kind:'doing',key:k,season:sk,tone:hiVibe(),text:t,model:m,lbl}));doQ=doQ.filter(x=>x.key!==k).concat(items.slice(1));doMsg('');doShow(items[0],lbl);hist('greeting',items[0].text)}
+ catch(e){doMsg(errLine(e)+' Your saved ones still work.')}finally{doBusy=false;$('#cpDoAgain').textContent='Roll again'}}
+function doMine(){const all=doBank(),sk=seasonNow(),same=all.filter(x=>(x.season||'')===(sk||'')),list=same.length?same:all;if(!list.length){doMsg('Nothing saved yet. Tap Save this one on answers you like.');return}
+ doMsg('');doIdx=(doIdx+1)%list.length;const x=list[doIdx];doShow({...x,saved:1},`Saved · ${x.model||'yours'}${x.season&&SEASONS[x.season]?' · '+SEASONS[x.season][0]:''}`)}
+$('#cpDoGo').onclick=doRoll;$('#cpDoAgain').onclick=doRoll;$('#cpDoMine').onclick=doMine;$('#cpDoCopy').onclick=e=>htlCopy(doCur,e.currentTarget);
+$('#cpDoSave').onclick=e=>{const b=e.currentTarget;if(!doItem)return;
+ if(doItem.saved){if(!doArm){doArm=1;b.textContent='Tap again to remove';return}ls('htl_cp_doing',doBank().filter(y=>y.text!==doItem.text));doItem={...doItem,saved:0};b.textContent='Removed';drawDo();return}
+ const k=doBank();if(!k.some(y=>y.text===doItem.text)){k.unshift({text:doItem.text,season:doItem.season||'',tone:doItem.tone,model:doItem.model,d:Date.now()});ls('htl_cp_doing',k.slice(0,200))}b.textContent='Saved';drawDo()};
 $('#cpHiOwnSave').onclick=e=>{const t=$('#cpHiOwn').value.trim();if(!t){$('#cpHiOwn').focus();return}if(minorFlag(t)){warn('This is only for adult callers. Nothing was saved.');return}const k=hiKept();k.unshift({kind:$('#cpHiOwnK').value,tone:hiVibe(),text:t,own:1,d:Date.now()});ls('htl_cp_hibank',k.slice(0,200));$('#cpHiOwn').value='';e.currentTarget.textContent='Saved';setTimeout(()=>e.currentTarget.textContent='Save',1400);drawHi()};
 
 function tab(t){if(t==='sto'){if(!st.his||st.hisAuto){st.his=st.notes;st.hisAuto=true;sv()}$('#cpStHis').value=st.his||'';try{drawSw()}catch(e){}}cp.dataset.tab=t;document.querySelectorAll('#cpTabs [data-tab-go]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tabGo===t));cp.scrollTop=0;warn('')}
