@@ -106,7 +106,7 @@
     if (!c.orKey) fail('OpenRouter needs its key');
     return { via: 'openrouter', name: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', model: id, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + c.orKey, 'HTTP-Referer': location.origin, 'X-Title': 'Hold the Line' } };
   }
-  const aiReady = () => { try { target(aiCfg()); return true; } catch (e) { return false; } };
+  const aiReady = (model) => { try { const c = aiCfg(); target(model ? Object.assign({}, c, { model }) : c); return true; } catch (e) { return false; } };
   function aiSave(c) { const keep = {}; Object.entries(c || {}).forEach(([k, v]) => { if (v !== undefined && v !== null) keep[k] = typeof v === 'string' ? v.trim() : v; }); localStorage.setItem(AI_KEY, JSON.stringify(keep)); }
   function aiClear() { const c = aiCfg(); KEY_FIELDS.forEach(k => delete c[k]); aiSave(c); }
 
@@ -115,7 +115,7 @@
     return msgs.filter(m => m.role !== 'system').map(m => (m.role === 'user' ? 'Me: ' : 'Them: ') + m.content).join('\n\n') + '\n\nThem:';
   }
   async function aiCall(input, opts) {
-    const o = opts || {}, c = aiCfg(), t = target(c);
+    const o = opts || {}, c0 = aiCfg(), c = o.model ? Object.assign({}, c0, { model: o.model }) : c0, t = target(c);
     let msgs = Array.isArray(input) ? input.filter(m => m && m.content != null).map(m => ({ role: m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user', content: String(m.content) })) : [{ role: 'user', content: String(input) }];
     msgs = [{ role: 'system', content: SYSTEM }].concat(msgs);
     const imgs = (o.images || []).filter(Boolean);
@@ -128,9 +128,9 @@
     let url = t.url, body;
     if (t.via === 'tinker') {
       const sys = msgs.filter(m => m.role === 'system').map(m => m.content).join('\n\n');
-      body = { model: t.model, prompt: sys + '\n\n' + scriptOf(msgs), max_tokens: o.json ? 1500 : 800, temperature: temp, stop: ['\nMe:', '\nThem:'] };
+      body = { model: t.model, prompt: sys + '\n\n' + scriptOf(msgs), max_tokens: o.maxTokens || (o.json ? 1500 : 800), temperature: temp, stop: ['\nMe:', '\nThem:'] };
     } else {
-      const max = t.via === 'featherless' ? Math.min(4000, parseInt(c.flMax) || 4000) : 4000;
+      const want = o.maxTokens || 4000, max = t.via === 'featherless' ? Math.min(want, parseInt(c.flMax) || 4000) : want;
       body = { model: t.model, messages: msgs, max_tokens: max, temperature: temp };
     }
     let r;

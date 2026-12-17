@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hold the Line">
-<script src="platform.js?v=5"></script>
+<script src="platform.js?v=6"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500;1,6..96,600&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
@@ -69,6 +69,97 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <label class="who">Playing as <select id="personaSel" aria-label="Active persona"></select></label>
   </div>
 </header>
+<style>
+.cpgo{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;margin:0;padding:12px max(16px,4vw);border:0;border-radius:0;color:#fff;text-align:left;cursor:pointer;
+  background:linear-gradient(110deg,#c2185b,#ff3d7f 30%,#ff8fb3 50%,#ff3d7f 70%,#c2185b);background-size:220% 100%;animation:cpShine 3.2s linear infinite;box-shadow:0 6px 22px rgba(255,61,127,.45);position:relative;z-index:2}
+.cpgo .cpi{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;color:#c2185b;display:grid;place-items:center;animation:cpPulse 1.6s ease-out infinite}
+.cpgo b{display:block;font-size:22px;line-height:1.1;letter-spacing:.01em;text-shadow:0 1px 2px rgba(80,0,30,.35)}
+.cpgo span.s{display:block;font-size:14px;color:#ffe6ee;font-weight:500}
+.cpgo .go{margin-left:auto;background:rgba(40,0,15,.28);border-radius:999px;padding:8px 16px;font-weight:700;font-size:16px;white-space:nowrap}
+@keyframes cpShine{to{background-position:-220% 0}}
+@keyframes cpPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.75)}100%{box-shadow:0 0 0 16px rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){.cpgo,.cpgo .cpi{animation:none}}
+.cp{position:fixed;inset:0;z-index:45;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(120% 70% at 50% 0%,var(--wine2),#14040b 80%);color:#fff}
+body.cpon{overflow:hidden}
+.cpw{max-width:760px;margin:0 auto;padding:14px 16px 60px;display:grid;gap:14px}
+.cpt{display:flex;align-items:center;gap:10px}
+.cpt h2{margin:0;font-family:"Bodoni Moda",serif;font-style:italic;font-weight:500;font-size:30px}
+.cpt .x{margin-left:auto;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);min-height:44px}
+.cp label.big{font-weight:700;font-size:17px;display:block;margin-bottom:6px}
+.cp textarea{width:100%;box-sizing:border-box;border-radius:16px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font:17px/1.45 Figtree,system-ui,sans-serif;padding:12px 14px}
+.cp textarea:focus{border-color:var(--acc);outline:none}
+#cpNotes{min-height:110px}
+.cpchips{display:flex;flex-wrap:wrap;gap:8px}
+.cpchips button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#fff;font-weight:600;font-size:15px}
+.cpchips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.cpsub{font-size:14px;color:#f3b6c7;margin:2px 0 6px}
+.cpcard{border-radius:22px;padding:16px;display:grid;gap:10px}
+.cpA{background:rgba(255,61,127,.12);border:2px solid var(--acc)}
+.cpB{background:#2a0714;border:2px dashed #ffb3c8}
+.cpcard h3{margin:0;font-size:20px}
+.cpcard h3 small{display:block;font-size:14px;font-weight:500;color:#f3b6c7;margin-top:2px}
+.cpbig{min-height:60px;font-size:19px;font-weight:700;border-radius:16px;width:100%}
+.cpB .cpbig{background:#ffb3c8;color:#3a0a1c}
+.cpcopy{min-height:64px;font-size:20px;font-weight:800;border-radius:16px;width:100%;background:#fff;color:#c2185b}
+.cpheard{font-size:15px;color:#ffd6e2;margin:0}
+.cpout{min-height:180px}
+#cpScript{min-height:260px;font-size:18px;line-height:1.6}
+.cpmodel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}
+.cpmodel select{flex:1 1 220px;min-height:44px;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;border:1.5px solid rgba(255,255,255,.3);padding:0 10px;font-size:15px}
+.cpmodel select option{color:#000}
+.cprow{display:flex;gap:8px;flex-wrap:wrap}
+.cprow .ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff;min-height:44px}
+.cphist{border-top:1px solid rgba(255,255,255,.15);padding-top:10px}
+.cphist summary{cursor:pointer;font-weight:600;min-height:36px}
+.cphist .it{border-bottom:1px solid rgba(255,255,255,.1);padding:10px 0;display:grid;gap:6px}
+.cphist .it p{margin:0;font-size:14px;color:#f3b6c7;white-space:pre-wrap;overflow-wrap:anywhere}
+.cpwarn{background:#ffe3ea;color:#5e0d2b;border-radius:12px;padding:10px 12px;font-size:15px;margin:0}
+</style>
+<button type="button" class="cpgo" id="cpOpen" aria-haspopup="dialog">
+  <span class="cpi"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 3.2c-2 1-2.5 3.2-1.5 5.6 1.9 4.4 5 7.6 9.4 9.5 2.4 1 4.6.5 5.6-1.5l-3.3-3-2.3 1.5c-2.1-1-3.7-2.6-4.8-4.7l1.5-2.4z"/></svg></span>
+  <span><b>On a call</b><span class="s">Messy notes in, a script prompt out</span></span>
+  <span class="go">Tap here</span>
+</button>
+<div class="cp hide" id="cp" role="dialog" aria-modal="true" aria-labelledby="cpH">
+  <div class="cpw">
+    <div class="cpt"><h2 id="cpH">On a call</h2><button type="button" class="x" id="cpClose">Close</button></div>
+    <div>
+      <label class="big" for="cpNotes">What's he giving you? Any order, typos fine.</label>
+      <textarea id="cpNotes" autocomplete="off" spellcheck="false" placeholder="jake 42 loves feet wants to be a good boy, sissy slave, joi 10 min"></textarea>
+    </div>
+    <div>
+      <div class="cpsub">Session, if you know it (tap any, or just type it above)</div>
+      <div class="cpchips" id="cpSess"></div>
+    </div>
+    <div>
+      <div class="cpsub">How long</div>
+      <div class="cpchips" id="cpLen"></div>
+    </div>
+    <p class="cpwarn hide" id="cpWarn"></p>
+
+    <section class="cpcard cpA" aria-labelledby="cpAH">
+      <h3 id="cpAH">Prompt for Grok or your mini apps<small>Your mentor turns the notes into one clean prompt. Copy it and paste it there.</small></h3>
+      <button type="button" class="btn cpbig" id="cpMake">Make the prompt</button>
+      <p class="cpheard hide" id="cpHeard"></p>
+      <textarea class="cpout hide" id="cpOut" readonly aria-label="Your prompt"></textarea>
+      <button type="button" class="cpcopy hide" id="cpCopy">Copy prompt</button>
+    </section>
+
+    <section class="cpcard cpB" aria-labelledby="cpBH">
+      <h3 id="cpBH">Or your mentor writes the script herself<small>Same notes. She writes it as the phone actress she is, in your persona's voice.</small></h3>
+      <div class="cpmodel"><label for="cpModel">Model for her scripts</label><select id="cpModel"></select></div>
+      <div class="cpsub" style="margin:0">Only used here. The rest of the app keeps the model you set in Personas &amp; settings.</div>
+      <button type="button" class="cpbig" id="cpWrite">Write the script</button>
+      <p class="cpheard hide" id="cpWHeard"></p>
+      <textarea class="hide" id="cpScript" readonly aria-label="Your script"></textarea>
+      <button type="button" class="cpcopy hide" id="cpCopyS">Copy script</button>
+    </section>
+
+    <div class="cprow"><button type="button" class="ghost" id="cpClear">New caller (clear the notes)</button></div>
+    <details class="cphist" id="cpHistBox"><summary>Recent prompts and scripts</summary><div id="cpHist"></div></details>
+  </div>
+</div>
+
 
 <style>
 .hero{background:var(--wine)}
@@ -2231,6 +2322,119 @@ fmBtn.onclick=()=>{if(!fmField||!DIC)return;if(!fmHooked){fmHooked=true;DIC.onSt
 addEventListener('resize',fmPlace);addEventListener('scroll',fmPlace,{passive:true});if(window.visualViewport)visualViewport.addEventListener('resize',fmPlace);
 document.addEventListener('input',e=>{if(e.target===fmField)fmPlace()});
 recBar();aiDraw();
+// ---------- On a call: notes in, a script prompt out (or a script from the mentor) ----------
+(function(){
+const CP_SESS=[['JOI','JOI (jerk off instruction)'],['Worship','worship'],['Tease & denial','tease and denial'],['CBT','CBT'],['Degradation','degradation'],['Humiliation','humiliation'],['SPH','SPH (small penis humiliation)'],['Sissy','sissy training'],['Foot','foot worship'],['Findom','findom'],['Chastity','chastity'],['Edging','edging'],['Cuckold','cuckold'],['Mind fuck','mind fuck / mesmerize']];
+const CP_LEN=[2,5,10,15,20,30];
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let st=ls('htl_cp_draft')||{notes:'',sess:[],len:0};st.sess=st.sess||[];
+const sv=()=>ls('htl_cp_draft',st);
+const cp=$('#cp'),notes=$('#cpNotes');
+const copy=(t,b)=>{if(typeof htlCopy==='function')return htlCopy(t,b);try{navigator.clipboard.writeText(t)}catch(e){}};
+function chips(){
+  $('#cpSess').innerHTML=CP_SESS.map(([n])=>`<button type="button" data-s="${esc(n)}" aria-pressed="${st.sess.includes(n)}">${esc(n)}</button>`).join('');
+  $('#cpLen').innerHTML=CP_LEN.map(m=>`<button type="button" data-l="${m}" aria-pressed="${st.len===m}">${m} min</button>`).join('');
+}
+$('#cpSess').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const n=b.dataset.s;st.sess=st.sess.includes(n)?st.sess.filter(x=>x!==n):st.sess.concat(n);sv();chips()};
+$('#cpLen').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const m=+b.dataset.l;st.len=st.len===m?0:m;sv();chips()};
+notes.addEventListener('input',()=>{st.notes=notes.value;sv()});
+// length: a tapped chip wins, then "10 min" / "half hour" in the notes, then 10 minutes
+function minutes(){if(st.len)return {m:st.len,said:true};const t=st.notes.toLowerCase();let m=t.match(/(\d{1,3})\s*-?\s*(?:m\b|min|mins|minute|minutes|mn)/);if(m)return {m:Math.min(120,+m[1]),said:true};
+  if(/half\s*(an\s*)?h(ou)?r/.test(t))return {m:30,said:true};m=t.match(/(\d)\s*(?:h\b|hr|hour)/);if(m)return {m:Math.min(120,+m[1]*60),said:true};if(/\b(an|one)\s*h(ou)?r/.test(t))return {m:60,said:true};return {m:10,said:false}}
+const words=m=>Math.round(m*125);
+// adults only: stop if the notes point to anyone under 18
+function minorFlag(t){t=' '+String(t||'').toLowerCase()+' ';return /\b(minor|underage|under\s*age|middle\s*school|high\s*school(er)?|preteen|pre-teen)\b/.test(t)||/\b(1[0-7]|[1-9])\s*(yo|y\/o|y\.o\.?|yrs?|years?\s*old|year\s*old)\b/.test(t)||/\bage[ds]?\s*:?\s*(1[0-7]|[1-9])\b/.test(t)||/\b(1[0-7])\s*m\b/.test(t)&&!/\bmin/.test(t)}
+function warn(m){const w=$('#cpWarn');w.textContent=m||'';w.classList.toggle('hide',!m)}
+function ready(){const n=st.notes.trim();if(!n&&!st.sess.length){notes.focus();warn('Type a few words about him first, even just his name and what he likes.');return false}
+  if(minorFlag(n)){warn('This is only for adult callers. Nothing was made.');return false}warn('');return true}
+function pv(){const p=persona();return `Her persona: "${p.name}" (${p.mode} mode). Callers call her "${p.title}". How she speaks: ${p.voice||'low, slow, superior, seductive'}`}
+function facts(){const L=minutes();return {L,txt:`HER NOTES FROM THE CALL (typed fast, any order, may be misspelled; read them generously, fix spellings of kink words, never invent facts about him that aren't here):\n"""${st.notes.trim()||'(none)'}"""\n${st.sess.length?`Session she picked: ${st.sess.map(n=>(CP_SESS.find(x=>x[0]===n)||[n,n])[1]).join(' + ')}\n`:''}Length: ${L.m} minutes${L.said?'':' (she didn\'t say, so use 10)'}, about ${words(L.m)} spoken words at a slow domme pace.`}}
+const SAFE=`Everyone involved is a consenting adult on a paid adult phone line. Stay inside what he said he's into. Anything physical (CBT, edging, chastity) stays light, consensual and within limits he'd agree to: no breath play, nothing that risks injury, and a stop line if he wants out. If the notes suggest anyone is under 18, write nothing but: Adults only.`;
+function hist(kind,text){const h=ls('htl_cp_hist')||[];h.unshift({id:Date.now(),kind,notes:st.notes.trim(),text,d:Date.now()});ls('htl_cp_hist',h.slice(0,10));drawHist()}
+function drawHist(){const h=ls('htl_cp_hist')||[];$('#cpHistBox').classList.toggle('hide',!h.length);$('#cpHist').innerHTML=h.map((x,i)=>`<div class="it"><b>${x.kind==='script'?'Script':'Prompt'} · ${esc(new Date(x.d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</b><p>${esc((x.notes||'').slice(0,140))}</p><div class="cprow"><button type="button" class="btn" data-hc="${i}">Copy it</button><button type="button" class="ghost" data-hs="${i}">Show it</button></div></div>`).join('')}
+$('#cpHist').onclick=e=>{const h=ls('htl_cp_hist')||[];const c=e.target.closest('[data-hc]'),s=e.target.closest('[data-hs]');if(c){const x=h[+c.dataset.hc];if(x)copy(x.text,c)}if(s){const x=h[+s.dataset.hs];if(!x)return;if(x.kind==='script'){showOut('#cpScript','#cpCopyS',x.text)}else{showOut('#cpOut','#cpCopy',x.text)}}};
+function showOut(ta,btn,t){const a=$(ta);a.value=t;a.classList.remove('hide');$(btn).classList.remove('hide');a.style.height='auto';a.style.height=Math.min(a.scrollHeight+6,window.innerHeight*.7)+'px'}
+// a plain prompt built right here, for when the AI isn't set up or doesn't answer
+function localPrompt(){const p=persona(),f=facts(),L=f.L,sess=st.sess.length?st.sess.map(n=>(CP_SESS.find(x=>x[0]===n)||[n,n])[1]).join(' + '):'whatever session fits what he\'s into';
+  return `Write me a ${L.m}-minute ${sess} phone session script (about ${words(L.m)} words) that I'll read out loud, live, to a caller on my adult phone line. I'm ${p.name}; he calls me ${p.title}. Write it in first person as me, talking straight to him.\n\nWhat I know about him: ${st.notes.trim()||'not much yet'}.\n\nMy voice: ${p.voice||'low, slow, superior and seductive'}. Use his name and the kinks he named. Build it in stages: a slow, teasing opening, a build, a peak, and a close that leaves him wanting to call back. Short spoken lines, no headings, no narration. Mark delivery cues in brackets, like [slow], [breathe], [whisper], [pause], [laugh softly]. ${SAFE}`}
+let busyA=false,busyB=false;
+$('#cpMake').onclick=async()=>{if(busyA||!ready())return;const b=$('#cpMake'),h=$('#cpHeard');
+  if(!SAM){showOut('#cpOut','#cpCopy',localPrompt());h.textContent='Your mentor isn\'t connected, so this one is built straight from your notes. Add a key in Personas & settings for her version.';h.classList.remove('hide');hist('prompt',$('#cpOut').value);return}
+  busyA=true;b.textContent='Your mentor is writing it...';h.classList.add('hide');
+  const f=facts(),mv=(S.settings.mentorVoice||'').trim()||MENTOR_DEFAULT,mn=(S.settings.mentorName||'').trim();
+  const ask=`You are ${mn||'her mentor'}: a seasoned pro-domme and phone actress who has run every kind of femdom session and trains newer dommes. How you talk: ${mv}
+
+She's LIVE on a call with a client right now. She'll paste what you write into Grok or another AI app, and that app will write the script she reads to him. Your job: turn her scraps into ONE clean, cohesive prompt for that app.
+
+The prompt you write must, in plain direct words addressed to the script-writing AI:
+- say it's writing a script for a professional dominatrix to read aloud live on her adult phone line, in first person as her, talking straight to him
+- name the session type (pick from her notes; if she didn't say, choose what best fits his kinks and say which)
+- give the exact length: ${f.L.m} minutes, about ${words(f.L.m)} words
+- give his name, his age if she gave one, his kinks and fetishes, what he said he wants, and the pet names or roles that fit (good boy, sissy, slave, pig...) using the real kink words, spelled right
+- describe her voice and register so it sounds like her, not like an AI
+- lay out the arc for this kind of session (for JOI: pace, edges and a countdown; for tease and denial: build, edge, deny; worship: what he worships and how; and so on)
+- ask for a speakable script: short lines, no headings, no narration, delivery cues in brackets like [slow] [breathe] [whisper] [pause]
+- say: ${SAFE}
+
+${pv()}
+
+These kink categories and how they sound (for the vocabulary only):
+${catVoice()}
+
+${f.txt}
+
+Answer with JSON only: {"heard":"one short line of what you understood: his name, the kinks, the session and length","prompt":"the full prompt, ready to paste"}`;
+  try{const j=await SAM.json(ask,{cache:false,model:ls('htl_cp_pmodel')||undefined});const pr=String(j.prompt||'').trim();if(!pr)throw new Error('empty');
+    showOut('#cpOut','#cpCopy',pr);h.textContent=j.heard?'She heard: '+String(j.heard):'';h.classList.toggle('hide',!j.heard);hist('prompt',pr)}
+  catch(e){showOut('#cpOut','#cpCopy',localPrompt());h.textContent=(e?.code==='no_credit'?'Your AI account is out of credit':e?.code==='not_granted'?'The provider turned your key down':'Your mentor didn\'t answer that time')+', so this one is built straight from your notes. It still works in Grok.';h.classList.remove('hide');hist('prompt',$('#cpOut').value)}
+  finally{busyA=false;b.textContent='Make the prompt again'}};
+$('#cpCopy').onclick=e=>copy($('#cpOut').value,e.currentTarget);
+// her own script, on its own model
+function modelList(){const sel=$('#cpModel'),c=HTL.aiCfg(),list=HTL.aiModels(c).filter(m=>m.ready),cur=ls('htl_cp_model')||'';const groups={};list.forEach(m=>{(groups[m.group]=groups[m.group]||[]).push(m)});
+  sel.innerHTML=`<option value="">Same as the app (${esc((list.find(m=>m.id===c.model)||{name:c.model||'none set'}).name)})</option>`+Object.entries(groups).map(([g,ms])=>`<optgroup label="${esc(g)}">${ms.map(m=>`<option value="${esc(m.id)}"${m.id===cur?' selected':''}>${esc(m.name)}${m.nsfw?' · NSFW':''}</option>`).join('')}</optgroup>`).join('');
+  if(cur&&!list.some(m=>m.id===cur))sel.value=''}
+$('#cpModel').onchange=e=>ls('htl_cp_model',e.target.value||'');
+$('#cpWrite').onclick=async()=>{if(busyB||!ready())return;const b=$('#cpWrite'),h=$('#cpWHeard'),mdl=ls('htl_cp_model')||'';
+  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for, or add your key in Personas & settings.';h.classList.remove('hide');return}
+  busyB=true;b.textContent='She\'s writing it...';h.textContent='A long script can take a minute. Keep talking, it lands right here.';h.classList.remove('hide');
+  const f=facts(),mv=(S.settings.mentorVoice||'').trim()||MENTOR_DEFAULT,mn=(S.settings.mentorName||'').trim(),p=persona();
+  const ask=`You are ${mn||'her mentor'}: a seasoned pro-domme and phone actress. You've run thousands of paid calls and every femdom session there is: JOI, worship, tease and denial, edging, CBT, degradation, humiliation, SPH, sissy training, chastity, cuckold, findom, mesmerize and mind fuck, and the rest. How you talk: ${mv}
+
+She's LIVE on a call right now. Write the script she'll read out loud to him, as her, in her persona's voice, so it sounds like a real woman talking, not like an AI.
+
+${pv()}
+Her register right now: ${regNow()[1]}, ${regNow()[2]}.
+
+How real sensual lines feel (copy the feeling, never the words):
+${shuf(SENSV).slice(0,6).map(l=>'- '+l).join('\n')}
+
+The kink categories and how each one sounds:
+${catVoice()}
+
+${f.txt}
+
+How to write it:
+- first person as her, talking straight to him, using his name and the pet name or role that fits (good boy, sissy, slave, pig...)
+- the session type from her notes; if she didn't say, the one that best fits his kinks
+- about ${words(f.L.m)} words so it runs ${f.L.m} minutes at a slow, controlled pace
+- a real arc: a slow opening that takes control, the build, the peak this session is about, and a close that leaves him craving the next call
+- short spoken lines with room to breathe; delivery cues in brackets like [slow] [breathe] [whisper] [pause] [laugh softly]; spots where she lets him answer marked [let him answer]
+- no headings, no narration, no notes to her before or after: only the words she says and the cues
+- ${SAFE}`;
+  try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:Math.min(12000,words(f.L.m)*2+800)});const t=String(r.text||'').trim();if(!t)throw new Error('empty');
+    showOut('#cpScript','#cpCopyS',t);h.textContent='Written by '+(mdl?($('#cpModel').selectedOptions[0]?.textContent||mdl):'your app model')+'.';hist('script',t)}
+  catch(e){h.textContent=e?.code==='no_credit'?'That account is out of credit. Pick another model above.':e?.code==='not_granted'?'The provider turned that key down. Check it in Personas & settings.':e?.code==='rate_limited'?'That model is busy. Try again or pick another.':'She couldn\'t write it that time: '+(e?.message||'no answer')+'. Try again, or pick another model above.'}
+  finally{busyB=false;b.textContent='Write it again'}};
+$('#cpCopyS').onclick=e=>copy($('#cpScript').value,e.currentTarget);
+$('#cpClear').onclick=()=>{st={notes:'',sess:[],len:0};sv();notes.value='';chips();['#cpOut','#cpCopy','#cpHeard','#cpScript','#cpCopyS','#cpWHeard'].forEach(s=>$(s).classList.add('hide'));$('#cpMake').textContent='Make the prompt';$('#cpWrite').textContent='Write the script';warn('');notes.focus()};
+let pushed=false;
+function open(){notes.value=st.notes;chips();modelList();drawHist();cp.classList.remove('hide');document.body.classList.add('cpon');try{history.pushState({cp:1},'');pushed=true}catch(e){}setTimeout(()=>notes.focus(),60)}
+function close(fromPop){cp.classList.add('hide');document.body.classList.remove('cpon');try{fmHide()}catch(e){}if(pushed&&!fromPop){pushed=false;try{history.back()}catch(e){}}pushed=false}
+$('#cpOpen').onclick=open;$('#cpClose').onclick=()=>close(false);
+addEventListener('popstate',()=>{if(!cp.classList.contains('hide'))close(true)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!cp.classList.contains('hide'))close(false)});
+cp.addEventListener('scroll',()=>{try{fmPlace()}catch(e){}},{passive:true});
+})();
 }
 </script>
 </body>
