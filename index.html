@@ -2410,6 +2410,11 @@ const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)|
 let st=ls('htl_cp_draft')||{notes:'',sess:[],len:0};if(st.len&&!CP_LEN.includes(st.len))st.len=0;st.sess=st.sess||[];st.vibe=st.vibe||[];st.int=st.int||'';
 const sv=()=>ls('htl_cp_draft',st);
 const cp=$('#cp'),notes=$('#cpNotes');
+// taps inside the call panel stay inside it, so its chips never reach the practice app's buttons (voice, length, mode)
+cp.addEventListener('click',e=>e.stopPropagation());
+// undo what earlier taps here changed by mistake: the practice voice and the daily goal
+function fixSet(){let fix=0;if(!VOICES.some(v=>v[0]===S.settings.voice)){S.settings.voice='glassy';fix=1}if(![5,8,12].includes(S.settings.len)){S.settings.len=5;fix=1}if(fix){try{saveState();render()}catch(e){}}}
+fixSet();setTimeout(fixSet,4000);setTimeout(fixSet,15000);
 const copy=(t,b)=>{if(typeof htlCopy==='function')return htlCopy(t,b);try{navigator.clipboard.writeText(t)}catch(e){}};
 let fav=ls('htl_cp_fav')||[],starring=false;
 function chips(){const q=($('#cpFind').value||'').trim().toLowerCase();fav=fav.filter(n=>CP_TAGS.some(([,l])=>l.includes(n)));
@@ -2624,7 +2629,7 @@ Give her the next 3 to 6 lines to say out loud, as her, straight to him, that pi
 $('#cpCopyP').onclick=e=>copy($('#cpPOut').value,e.currentTarget);
 $('#cpClear').onclick=()=>{st={notes:'',sess:[],len:0,vibe:[],int:''};sv();notes.value='';pvMood='';$('#cpSaid').value='';$('#cpFind').value='';chips();ls('htl_cp_last',null);$('#cpNext').value='';$('#cpLast').value='';['#cpOut','#cpCopy','#cpHeard','#cpScript','#cpCopyS','#cpWHeard','#cpPOut','#cpCopyP','#cpPHeard','#cpCOut','#cpCopyC','#cpCHeard','#cpEOut','#cpCopyE','#cpEHeard'].forEach(s=>$(s).classList.add('hide'));$('#cpMake').textContent='Make the prompt';$('#cpWrite').textContent='Write the script';warn('');notes.focus()};
 let pushed=false;
-function open(){notes.value=st.notes;chips();drawHow();drawPil();modelList();drawHist();cp.classList.remove('hide');document.body.classList.add('cpon');try{history.pushState({cp:1},'');pushed=true}catch(e){}setTimeout(()=>notes.focus(),60)}
+function open(){fixSet();notes.value=st.notes;chips();drawHow();drawPil();modelList();drawHist();cp.classList.remove('hide');document.body.classList.add('cpon');try{history.pushState({cp:1},'');pushed=true}catch(e){}setTimeout(()=>notes.focus(),60)}
 function close(fromPop){cp.classList.add('hide');document.body.classList.remove('cpon');try{fmHide()}catch(e){}if(pushed&&!fromPop){pushed=false;try{history.back()}catch(e){}}pushed=false}
 $('#cpOpen').onclick=open;$('#cpClose').onclick=()=>close(false);
 addEventListener('popstate',()=>{if(!cp.classList.contains('hide'))close(true)});
