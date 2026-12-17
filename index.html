@@ -134,6 +134,18 @@ body.cpon{overflow:hidden}
 .cpE .ln{display:block;width:100%;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;color:#fff;font-size:16px;line-height:1.45;padding:10px 12px;margin:6px 0}
 .cpE .ln.ok{border-color:#ffc58a;background:rgba(255,197,138,.18)}
 .cpt{flex-wrap:wrap}
+.cptimer{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:rgba(20,4,12,.92);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px)}
+.cptimer button{min-height:40px;border-radius:999px;padding:0 14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:15px}
+.cptimer #cpTGo{background:var(--acc);border-color:var(--acc)}
+.cptimer .clk{font-variant-numeric:tabular-nums;font-size:22px;font-weight:800;letter-spacing:.02em}
+.cptimer .msg{font-size:14px;color:#f3b6c7;flex:1 1 140px}
+.cptimer.wind{background:rgba(70,40,0,.95);border-color:#ffd36b}.cptimer.wind .msg{color:#ffd36b;font-weight:700}
+.cptimer.over{background:rgba(60,10,30,.95);border-color:#ff8fb1}.cptimer.over .msg{color:#ffb3c8;font-weight:700}
+.cpcli{display:grid;gap:8px;padding:10px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)}
+.cpcli input{min-height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;padding:0 12px;font-size:16px;box-sizing:border-box}
+.cpcli #cpCName{flex:2 1 140px}.cpcli #cpCAge{flex:0 1 80px;width:80px}
+.cpcli .cprow button{min-height:44px;border-radius:12px;font-weight:700}
+#cpClients button[aria-pressed=true]{background:#ffd36b;border-color:#ffd36b;color:#2a1a00}
 .cpwarn{background:#ffe3ea;color:#5e0d2b;border-radius:12px;padding:10px 12px;font-size:15px;margin:0}
 </style>
 <button type="button" class="cpgo" id="cpOpen" aria-haspopup="dialog">
@@ -144,9 +156,16 @@ body.cpon{overflow:hidden}
 <div class="cp hide" id="cp" role="dialog" aria-modal="true" aria-labelledby="cpH">
   <div class="cpw">
     <div class="cpt"><h2 id="cpH">On a call</h2><button type="button" class="x cpej" id="cpJumpE">Pillow talk</button><button type="button" class="x cpcj" id="cpJumpC" style="margin-left:0">Continue</button><button type="button" class="x cppj" id="cpJump" style="margin-left:0">Pivot</button><button type="button" class="x" id="cpClose" style="margin-left:0">Close</button></div>
+    <div class="cptimer" id="cpTimer" aria-live="polite"><button type="button" id="cpTGo">Start call timer</button><span class="clk hide" id="cpTClock"></span><span class="msg" id="cpTMsg">Counts down the length you pick below.</span><button type="button" id="cpTSnd" aria-pressed="false">Sound off</button><button type="button" class="hide" id="cpTStop">Stop</button></div>
     <div>
       <label class="big" for="cpNotes">What's he giving you? Any order, typos fine.</label>
       <textarea id="cpNotes" autocomplete="off" spellcheck="false" placeholder="jake 42 loves feet wants to be a good boy, sissy slave, joi 10 min"></textarea>
+    </div>
+    <div class="cpcli">
+      <div class="cpsub" style="margin:0">Client cards (saved on this phone only). Tap one to load him back in.</div>
+      <div class="cpchips" id="cpClients"></div>
+      <div class="cprow"><input id="cpCName" autocomplete="off" placeholder="His name" aria-label="His name"><input id="cpCAge" inputmode="numeric" autocomplete="off" placeholder="Age" aria-label="His age"><button type="button" class="btn" id="cpCSave">Save card</button><button type="button" class="ghost hide" id="cpCDel">Delete card</button></div>
+      <p class="cpsub hide" id="cpCInfo" style="margin:0"></p>
     </div>
     <div>
       <div class="cpsub" style="display:flex;align-items:center;gap:8px">Tap everything he's into. Your mentor weaves it all together.<span id="cpCount" style="margin-left:auto;font-weight:700;color:#fff"></span></div>
@@ -2431,7 +2450,7 @@ $('#cpInt').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;st.int
 $('#cpPicked').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;st.sess=st.sess.filter(x=>x!==b.dataset.s);sv();chips()};
 $('#cpStar').onclick=()=>{starring=!starring;$('#cpStar').setAttribute('aria-pressed',starring);$('#cpStar').innerHTML=starring?'Done':'&#9733; Pick favorites';$('#cpStarTip').classList.toggle('hide',!starring);cp.classList.toggle('cpstarring',starring);chips()};
 $('#cpSess').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const n=b.dataset.s;if(starring){fav=fav.includes(n)?fav.filter(x=>x!==n):fav.concat(n);ls('htl_cp_fav',fav);chips();return}st.sess=st.sess.includes(n)?st.sess.filter(x=>x!==n):st.sess.concat(n);sv();chips()};
-$('#cpLen').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const m=+b.dataset.l;st.len=st.len===m?0:m;sv();chips()};
+$('#cpLen').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const m=+b.dataset.l;st.len=st.len===m?0:m;sv();chips();try{drawTimer()}catch(x){}};
 notes.addEventListener('input',()=>{st.notes=notes.value;sv()});
 // length: a tapped chip wins, then "10 min" / "half hour" in the notes, then 10 minutes
 function minutes(){if(st.len)return {m:st.len,said:true};const t=st.notes.toLowerCase();let m=t.match(/(\d{1,3})\s*-?\s*(?:m\b|min|mins|minute|minutes|mn)/);if(m)return {m:Math.min(120,+m[1]),said:true};
@@ -2445,7 +2464,7 @@ function ready(){const n=st.notes.trim();if(!n&&!st.sess.length){notes.focus();w
 function pv(){const p=persona();return `Her persona: "${p.name}" (${p.mode} mode). Callers call her "${p.title}". How she speaks: ${p.voice||'low, slow, superior, seductive'}`}
 function facts(){const L=minutes();return {L,txt:`HER NOTES FROM THE CALL (typed fast, any order, may be misspelled; read them generously, fix spellings of kink words, never invent facts about him that aren't here):\n"""${st.notes.trim()||'(none)'}"""\n${st.sess.length?`WHAT SHE TAPPED (he's into ALL of these; weave every one into one coherent session that flows naturally, one element leading into the next, never a checklist):\n${picksText()}\n`:''}${st.vibe.length?`Her vibe: ${st.vibe.join(', ')}.\n`:''}${st.int?`Intensity: ${(CP_INT.find(x=>x[0]===st.int)||['',''])[1]}.\n`:''}Always: ${BASE}\nLength: ${L.m} minutes${L.said?'':' (she didn\'t say, so use 15)'}, about ${words(L.m)} spoken words at a slow domme pace.`}}
 const SAFE=`Everyone involved is a consenting adult on a paid adult phone line. Stay inside what he said he's into. Anything physical (CBT, edging, chastity) stays light, consensual and within limits he'd agree to: no breath play, nothing that risks injury, and a stop line if he wants out. Hypnosis and trance are consensual erotic roleplay: nothing meant to hurt him after the call, and when the call ends, wake him fully. If the notes suggest anyone is under 18, write nothing but: Adults only.`;
-function hist(kind,text){const h=ls('htl_cp_hist')||[];h.unshift({id:Date.now(),kind,notes:st.notes.trim(),text,d:Date.now()});ls('htl_cp_hist',h.slice(0,10));drawHist()}
+function hist(kind,text){logClient(kind,text);const h=ls('htl_cp_hist')||[];h.unshift({id:Date.now(),kind,notes:st.notes.trim(),text,d:Date.now()});ls('htl_cp_hist',h.slice(0,10));drawHist()}
 function drawHist(){const h=ls('htl_cp_hist')||[];$('#cpHistBox').classList.toggle('hide',!h.length);$('#cpHist').innerHTML=h.map((x,i)=>`<div class="it"><b>${x.kind==='script'?'Script':x.kind==='pivot'?'Pivot lines':x.kind==='pillow'?'Pillow talk':'Prompt'} · ${esc(new Date(x.d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</b><p>${esc((x.notes||'').slice(0,140))}</p><div class="cprow"><button type="button" class="btn" data-hc="${i}">Copy it</button><button type="button" class="ghost" data-hs="${i}">Show it</button></div></div>`).join('')}
 $('#cpHist').onclick=e=>{const h=ls('htl_cp_hist')||[];const c=e.target.closest('[data-hc]'),s=e.target.closest('[data-hs]');if(c){const x=h[+c.dataset.hc];if(x)copy(x.text,c)}if(s){const x=h[+s.dataset.hs];if(!x)return;if(x.kind==='script'){showOut('#cpScript','#cpCopyS',x.text)}else if(x.kind==='pivot'){showOut('#cpPOut','#cpCopyP',x.text)}else if(x.kind==='pillow'){showOut('#cpEOut','#cpCopyE',x.text)}else{showOut('#cpOut','#cpCopy',x.text)}}};
 function showOut(ta,btn,t){const a=$(ta);a.value=t;a.classList.remove('hide');$(btn).classList.remove('hide');a.style.height='auto';a.style.height=Math.min(a.scrollHeight+6,window.innerHeight*.7)+'px'}
@@ -2534,6 +2553,44 @@ $('#cpWrite').onclick=async()=>{if(busyB||!ready())return;const b=$('#cpWrite'),
   catch(e){if(e?.partial){ls('htl_cp_last',{text:e.partial,sess:st.sess.slice()});hist('script',e.partial)}h.textContent=(e?.partial?'She stopped partway. What she wrote is above, and Continue can pick it up. ':'')+errLine(e)}
   finally{busyB=false;b.textContent='Write it again'}};
 $('#cpCopyS').onclick=e=>copy($('#cpScript').value,e.currentTarget);
+// client cards: kept on this phone only
+let clients=ls('htl_cp_clients')||[],curC=ls('htl_cp_cur')||'',delArm=false;
+const fmtD=d=>new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const KN={prompt:'prompt',script:'script',pivot:'pivot',pillow:'pillow talk'};
+function drawClients(){clients=ls('htl_cp_clients')||[];if(curC&&!clients.some(c=>c.id===curC))curC='';
+  $('#cpClients').innerHTML=clients.length?clients.slice().sort((a,b)=>b.updated-a.updated).map(c=>`<button type="button" data-cl="${c.id}" aria-pressed="${c.id===curC}">${esc(c.name)}${c.age?' · '+esc(String(c.age)):''}</button>`).join(''):'<span class="cpsub" style="margin:0">No cards yet. Type his name and tap Save card.</span>';
+  const c=clients.find(x=>x.id===curC),i=$('#cpCInfo');$('#cpCDel').classList.toggle('hide',!c);$('#cpCDel').textContent='Delete card';delArm=false;
+  if(c){const ss=c.sessions||[];i.innerHTML=`<b>${esc(c.name)}</b>${ss.length?` · ${ss.length} past ${ss.length===1?'session':'sessions'}, last on ${fmtD(ss[0].d)} (${esc([...new Set(ss.slice(0,4).map(x=>KN[x.kind]||x.kind))].join(', '))})`:' · no sessions saved yet'}`;i.classList.remove('hide')}else i.classList.add('hide')}
+function logClient(kind,text){if(!curC)return;const all=ls('htl_cp_clients')||[],c=all.find(x=>x.id===curC);if(!c)return;c.sessions=[{d:Date.now(),kind,text:String(text).slice(0,600)}].concat(c.sessions||[]).slice(0,30);c.updated=Date.now();ls('htl_cp_clients',all);drawClients()}
+$('#cpClients').onclick=e=>{const b=e.target.closest('[data-cl]');if(!b)return;const c=(ls('htl_cp_clients')||[]).find(x=>x.id===b.dataset.cl);if(!c)return;
+  if(curC===c.id){curC='';ls('htl_cp_cur','');$('#cpCName').value='';$('#cpCAge').value='';drawClients();return}
+  curC=c.id;ls('htl_cp_cur',c.id);st={notes:c.notes||'',sess:(c.sess||[]).slice(),len:c.len||0,vibe:(c.vibe||[]).slice(),int:c.int||''};sv();notes.value=st.notes;$('#cpCName').value=c.name;$('#cpCAge').value=c.age||'';ls('htl_cp_last',c.last?{text:c.last,sess:st.sess.slice()}:null);chips();drawClients();warn('')};
+$('#cpCSave').onclick=()=>{let name=$('#cpCName').value.trim();const ageS=$('#cpCAge').value.trim(),age=ageS?parseInt(ageS,10):'';
+  if(!name){const w=(st.notes.trim().match(/^[A-Za-z][\w'-]*/)||[''])[0];if(w){name=w[0].toUpperCase()+w.slice(1);$('#cpCName').value=name}}
+  if(!name){$('#cpCName').focus();warn('Type his name first.');return}
+  if(ageS&&(!(age>=18)||age>120)){warn('Cards are only for adult callers, 18 and up.');return}
+  if(minorFlag(st.notes)){warn('This is only for adult callers. Nothing was saved.');return}
+  const all=ls('htl_cp_clients')||[];let c=all.find(x=>x.id===curC)||all.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(!c){c={id:'c'+Date.now().toString(36),sessions:[]};all.push(c)}
+  Object.assign(c,{name,age,notes:st.notes,sess:st.sess.slice(),vibe:st.vibe.slice(),int:st.int,len:st.len,last:(ls('htl_cp_last')||{}).text||c.last||'',updated:Date.now()});
+  ls('htl_cp_clients',all);curC=c.id;ls('htl_cp_cur',c.id);warn('');drawClients();const b=$('#cpCSave');b.textContent='Saved';setTimeout(()=>b.textContent='Save card',1400)};
+$('#cpCDel').onclick=()=>{if(!curC)return;if(!delArm){delArm=true;$('#cpCDel').textContent='Tap again to delete';return}
+  ls('htl_cp_clients',(ls('htl_cp_clients')||[]).filter(x=>x.id!==curC));curC='';ls('htl_cp_cur','');$('#cpCName').value='';$('#cpCAge').value='';drawClients()};
+// soft call timer: counts down the chosen length, a gentle cue when it's time to wind down
+let tm=ls('htl_cp_timer')||null,tick=null,ac=null;
+function beep(n){if(!(tm&&tm.snd))return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.45;o.type='sine';o.frequency.value=660;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.42)}}catch(e){}}
+const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function drawTimer(){const bar=$('#cpTimer'),clk=$('#cpTClock'),msg=$('#cpTMsg');$('#cpTSnd').textContent=tm&&tm.snd?'Sound on':'Sound off';$('#cpTSnd').setAttribute('aria-pressed',!!(tm&&tm.snd));
+  if(!tm||!tm.start){bar.classList.remove('wind','over');clk.classList.add('hide');$('#cpTStop').classList.add('hide');$('#cpTGo').classList.remove('hide');$('#cpTGo').textContent='Start call timer';msg.textContent=`Counts down ${minutes().m} minutes. Pick the length below.`;return}
+  $('#cpTGo').classList.add('hide');$('#cpTStop').classList.remove('hide');clk.classList.remove('hide');
+  const total=tm.min*60,left=total-(Date.now()-tm.start)/1000,windAt=Math.min(180,Math.max(60,total*.2));
+  if(left>windAt){bar.classList.remove('wind','over');clk.textContent=mmss(left);msg.textContent=`of ${tm.min} min`}
+  else if(left>0){bar.classList.add('wind');bar.classList.remove('over');clk.textContent=mmss(left);msg.textContent='Start winding him down';if(!tm.w){tm.w=1;ls('htl_cp_timer',tm);beep(1)}}
+  else{bar.classList.remove('wind');bar.classList.add('over');clk.textContent='+'+mmss(-left);msg.textContent='Time. Close it out, or keep him longer';if(!tm.e){tm.e=1;ls('htl_cp_timer',tm);beep(2)}}}
+function runTimer(){clearInterval(tick);drawTimer();if(tm&&tm.start)tick=setInterval(drawTimer,1000)}
+$('#cpTGo').onclick=()=>{tm={start:Date.now(),min:minutes().m,snd:!!(tm&&tm.snd)};ls('htl_cp_timer',tm);if(tm.snd)beep(0);runTimer()};
+$('#cpTStop').onclick=()=>{tm={snd:!!(tm&&tm.snd)};ls('htl_cp_timer',tm);runTimer()};
+$('#cpTSnd').onclick=()=>{tm=tm||{};tm.snd=!tm.snd;ls('htl_cp_timer',tm);if(tm.snd)beep(1);drawTimer()};
 // continue: he wants more, so pick up where the last script stopped
 const CP_HOW=[['Keep going','keep the same scene going and take it further and deeper'],['Next roleplay','roll straight from this scene into a new roleplay, with no break and no new greeting'],['Re-hypnotize','he is waking from trance or just woke; put him straight back under with a fast re-induction (his trigger if one was set), deepen, and lead him into something new'],['Build to the finish','take it all to one big peak and close, and leave him craving the next call']];
 let how='Keep going',busyD=false;
@@ -2627,10 +2684,10 @@ Give her the next 3 to 6 lines to say out loud, as her, straight to him, that pi
   catch(e){h.textContent=e?.code==='no_credit'?'That account is out of credit. Pick another model in the script part.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'. Try again.';h.classList.remove('hide')}
   finally{busyC=false;b.textContent='Give me more lines'}};
 $('#cpCopyP').onclick=e=>copy($('#cpPOut').value,e.currentTarget);
-$('#cpClear').onclick=()=>{st={notes:'',sess:[],len:0,vibe:[],int:''};sv();notes.value='';pvMood='';$('#cpSaid').value='';$('#cpFind').value='';chips();ls('htl_cp_last',null);$('#cpNext').value='';$('#cpLast').value='';['#cpOut','#cpCopy','#cpHeard','#cpScript','#cpCopyS','#cpWHeard','#cpPOut','#cpCopyP','#cpPHeard','#cpCOut','#cpCopyC','#cpCHeard','#cpEOut','#cpCopyE','#cpEHeard'].forEach(s=>$(s).classList.add('hide'));$('#cpMake').textContent='Make the prompt';$('#cpWrite').textContent='Write the script';warn('');notes.focus()};
+$('#cpClear').onclick=()=>{curC='';ls('htl_cp_cur','');$('#cpCName').value='';$('#cpCAge').value='';drawClients();st={notes:'',sess:[],len:0,vibe:[],int:''};sv();notes.value='';pvMood='';$('#cpSaid').value='';$('#cpFind').value='';chips();ls('htl_cp_last',null);$('#cpNext').value='';$('#cpLast').value='';['#cpOut','#cpCopy','#cpHeard','#cpScript','#cpCopyS','#cpWHeard','#cpPOut','#cpCopyP','#cpPHeard','#cpCOut','#cpCopyC','#cpCHeard','#cpEOut','#cpCopyE','#cpEHeard'].forEach(s=>$(s).classList.add('hide'));$('#cpMake').textContent='Make the prompt';$('#cpWrite').textContent='Write the script';warn('');notes.focus()};
 let pushed=false;
-function open(){fixSet();notes.value=st.notes;chips();drawHow();drawPil();modelList();drawHist();cp.classList.remove('hide');document.body.classList.add('cpon');try{history.pushState({cp:1},'');pushed=true}catch(e){}setTimeout(()=>notes.focus(),60)}
-function close(fromPop){cp.classList.add('hide');document.body.classList.remove('cpon');try{fmHide()}catch(e){}if(pushed&&!fromPop){pushed=false;try{history.back()}catch(e){}}pushed=false}
+function open(){fixSet();notes.value=st.notes;chips();drawHow();drawPil();drawClients();runTimer();{const c=(ls('htl_cp_clients')||[]).find(x=>x.id===curC);$('#cpCName').value=c?c.name:'';$('#cpCAge').value=c&&c.age?c.age:''}modelList();drawHist();cp.classList.remove('hide');document.body.classList.add('cpon');try{history.pushState({cp:1},'');pushed=true}catch(e){}setTimeout(()=>notes.focus(),60)}
+function close(fromPop){clearInterval(tick);cp.classList.add('hide');document.body.classList.remove('cpon');try{fmHide()}catch(e){}if(pushed&&!fromPop){pushed=false;try{history.back()}catch(e){}}pushed=false}
 $('#cpOpen').onclick=open;$('#cpClose').onclick=()=>close(false);
 addEventListener('popstate',()=>{if(!cp.classList.contains('hide'))close(true)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!cp.classList.contains('hide'))close(false)});
