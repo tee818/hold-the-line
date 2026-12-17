@@ -146,6 +146,33 @@ body.cpon{overflow:hidden}
 .cpcli #cpCName{flex:2 1 140px}.cpcli #cpCAge{flex:0 1 80px;width:80px}
 .cpcli .cprow button{min-height:44px;border-radius:12px;font-weight:700}
 #cpClients button[aria-pressed=true]{background:#ffd36b;border-color:#ffd36b;color:#2a1a00}
+.cpF{background:#1f0710;border:2px solid #ff7a8a}.cpF .cpbig{background:#ff7a8a;color:#1f0710}.cpF .cpchips button[aria-pressed=true]{background:#ff7a8a;border-color:#ff7a8a;color:#1f0710}
+.cpfj{background:#ff7a8a!important;color:#1f0710!important;border-color:#ff7a8a!important;font-weight:700}
+.cptabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:6px;border-radius:16px;background:rgba(20,4,12,.95)}
+.cptabs button{min-height:52px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-weight:800;font-size:15px;line-height:1.1;padding:0 4px}
+.cptabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.cptabs .t-sto[aria-pressed=true]{background:#ff7a8a;border-color:#ff7a8a;color:#1f0710}.cptabs .t-cont[aria-pressed=true]{background:#7fe3ff;border-color:#7fe3ff;color:#071d24}.cptabs .t-piv[aria-pressed=true]{background:#c9a0ff;border-color:#c9a0ff;color:#1d0a2a}.cptabs .t-pil[aria-pressed=true]{background:#ffc58a;border-color:#ffc58a;color:#2a1608}
+.cptimer{top:70px}
+.cp[data-tab=build] [data-tab]:not([data-tab=build]),.cp[data-tab=sto] [data-tab]:not([data-tab=sto]),.cp[data-tab=cont] [data-tab]:not([data-tab=cont]),.cp[data-tab=piv] [data-tab]:not([data-tab=piv]),.cp[data-tab=pil] [data-tab]:not([data-tab=pil]){display:none!important}
+.stgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stgrid button{min-height:68px;border-radius:16px;border:2px solid rgba(255,122,138,.55);background:rgba(255,122,138,.1);color:#fff;font-size:18px;font-weight:800;line-height:1.15;padding:6px 10px}
+.stgrid button[aria-pressed=true]{background:#ff7a8a;border-color:#ff7a8a;color:#1f0710}
+.stgrid .mine{grid-column:1/-1;border-style:dashed}
+.stview{border-radius:18px;background:rgba(0,0,0,.35);border:1.5px solid rgba(255,122,138,.4);padding:16px 18px}
+.stview small{display:block;color:#ff9aa8;font-weight:800;font-size:14px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px}
+.sttext{font-size:21px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.strow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cpF .stcopy{background:#fff!important;color:#c2185b!important}
+.stsaid summary,.stwrite summary{font-size:15px}
+.stsaid input{width:100%;box-sizing:border-box;min-height:48px;border-radius:12px;border:1.5px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;padding:0 12px;font-size:16px;margin-top:6px}
+.cpg>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#ffb3c8;font-weight:700;border-bottom:1px solid rgba(255,255,255,.1)}
+.cpg>summary::-webkit-details-marker{display:none}.cpg>summary::after{content:"+";margin-left:auto;font-size:22px;color:#fff;opacity:.7}.cpg[open]>summary::after{content:"\2212"}
+.cpg>summary b{background:var(--acc);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;letter-spacing:0}
+.cpg[open] .cpchips{padding:8px 0 4px}
+.cpF details{border-top:1px solid rgba(255,255,255,.12);padding-top:6px}.cpF summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;color:#ff7a8a}
+.cpF select{min-height:44px;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;border:1.5px solid rgba(255,255,255,.3);padding:0 10px;font-size:15px}.cpF select option{color:#000}
+.cpmy .it{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;margin:6px 0;display:grid;gap:6px}
+.cpmy .it p{margin:0;white-space:pre-wrap;font-size:16px;line-height:1.45}.cpmy .it small{color:#ff9aa8;font-weight:700}
 .cpwarn{background:#ffe3ea;color:#5e0d2b;border-radius:12px;padding:10px 12px;font-size:15px;margin:0}
 </style>
 <button type="button" class="cpgo" id="cpOpen" aria-haspopup="dialog">
@@ -155,19 +182,20 @@ body.cpon{overflow:hidden}
 </button>
 <div class="cp hide" id="cp" role="dialog" aria-modal="true" aria-labelledby="cpH">
   <div class="cpw">
-    <div class="cpt"><h2 id="cpH">On a call</h2><button type="button" class="x cpej" id="cpJumpE">Pillow talk</button><button type="button" class="x cpcj" id="cpJumpC" style="margin-left:0">Continue</button><button type="button" class="x cppj" id="cpJump" style="margin-left:0">Pivot</button><button type="button" class="x" id="cpClose" style="margin-left:0">Close</button></div>
+    <div class="cpt"><h2 id="cpH">On a call</h2><button type="button" class="x" id="cpClose">Close</button></div>
+    <nav class="cptabs" id="cpTabs" aria-label="Sections"><button type="button" data-tab-go="build" aria-pressed="true">Build</button><button type="button" data-tab-go="sto" class="t-sto">Stories</button><button type="button" data-tab-go="cont" class="t-cont">Continue</button><button type="button" data-tab-go="piv" class="t-piv">Pivot</button><button type="button" data-tab-go="pil" class="t-pil">Pillow talk</button></nav>
     <div class="cptimer" id="cpTimer" aria-live="polite"><button type="button" id="cpTGo">Start call timer</button><span class="clk hide" id="cpTClock"></span><span class="msg" id="cpTMsg">Counts down the length you pick below.</span><button type="button" id="cpTSnd" aria-pressed="false">Sound off</button><button type="button" class="hide" id="cpTStop">Stop</button></div>
-    <div>
+    <div data-tab="build">
       <label class="big" for="cpNotes">What's he giving you? Any order, typos fine.</label>
       <textarea id="cpNotes" autocomplete="off" spellcheck="false" placeholder="jake 42 loves feet wants to be a good boy, sissy slave, joi 10 min"></textarea>
     </div>
-    <div class="cpcli">
+    <div class="cpcli" data-tab="build">
       <div class="cpsub" style="margin:0">Client cards (saved on this phone only). Tap one to load him back in.</div>
       <div class="cpchips" id="cpClients"></div>
       <div class="cprow"><input id="cpCName" autocomplete="off" placeholder="His name" aria-label="His name"><input id="cpCAge" inputmode="numeric" autocomplete="off" placeholder="Age" aria-label="His age"><button type="button" class="btn" id="cpCSave">Save card</button><button type="button" class="ghost hide" id="cpCDel">Delete card</button></div>
       <p class="cpsub hide" id="cpCInfo" style="margin:0"></p>
     </div>
-    <div>
+    <div data-tab="build">
       <div class="cpsub" style="display:flex;align-items:center;gap:8px">Tap everything he's into. Your mentor weaves it all together.<span id="cpCount" style="margin-left:auto;font-weight:700;color:#fff"></span></div>
       <div class="cpchips cppicked" id="cpPicked"></div>
       <div class="cpsub" style="margin-top:8px">Her vibe (tap any)</div>
@@ -179,22 +207,22 @@ body.cpon{overflow:hidden}
       <input type="search" id="cpFind" class="cpfind" placeholder="Find one fast: feet, goon, hypno, findom..." autocomplete="off" aria-label="Find a kink">
       <div id="cpSess"></div>
     </div>
-    <div>
+    <div data-tab="build">
       <div class="cpsub">How long</div>
       <div class="cpchips" id="cpLen"></div>
     </div>
     <p class="cpwarn hide" id="cpWarn"></p>
 
-    <section class="cpcard cpA" aria-labelledby="cpAH">
-      <h3 id="cpAH">Prompt for Grok or your mini apps<small>Your mentor turns the notes into one clean prompt. Copy it and paste it there.</small></h3>
+    <section data-tab="build" class="cpcard cpA" aria-labelledby="cpAH">
+      <h3 id="cpAH">Prompt for Grok or your mini apps<small>One clean prompt to paste there.</small></h3>
       <button type="button" class="btn cpbig" id="cpMake">Make the prompt</button>
       <p class="cpheard hide" id="cpHeard"></p>
       <textarea class="cpout hide" id="cpOut" readonly aria-label="Your prompt"></textarea>
       <button type="button" class="cpcopy hide" id="cpCopy">Copy prompt</button>
     </section>
 
-    <section class="cpcard cpB" aria-labelledby="cpBH">
-      <h3 id="cpBH">Or your mentor writes the script herself<small>Same notes. She writes it as the phone actress she is, in your persona's voice.</small></h3>
+    <section data-tab="build" class="cpcard cpB" aria-labelledby="cpBH">
+      <h3 id="cpBH">Or your mentor writes the script herself<small>She writes it in your voice.</small></h3>
       <div class="cpmodel"><label for="cpModel">Model for her scripts</label><select id="cpModel"></select></div>
       <div class="cpsub" style="margin:0">Only used here. The rest of the app keeps the model you set in Personas &amp; settings.</div>
       <button type="button" class="cpbig" id="cpWrite">Write the script</button>
@@ -203,8 +231,8 @@ body.cpon{overflow:hidden}
       <button type="button" class="cpcopy hide" id="cpCopyS">Copy script</button>
     </section>
 
-    <section class="cpcard cpD" id="cpCont" aria-labelledby="cpDH">
-      <h3 id="cpDH">Continue: he wants more<small>Picks up where the last script stopped, so you never start over.</small></h3>
+    <section data-tab="cont" class="cpcard cpD" id="cpCont" aria-labelledby="cpDH">
+      <h3 id="cpDH">Continue: he wants more<small>Picks up where the script stopped.</small></h3>
       <div class="cpchips" id="cpHow"></div>
       <textarea id="cpNext" style="min-height:56px" autocomplete="off" placeholder="Where should it go next? (optional) e.g. now make him my sissy maid"></textarea>
       <textarea id="cpLast" style="min-height:56px" autocomplete="off" placeholder="Using Grok? Paste its last few lines here (optional). Your mentor's own scripts are remembered for you."></textarea>
@@ -215,8 +243,8 @@ body.cpon{overflow:hidden}
       <button type="button" class="cpcopy hide" id="cpCopyC">Copy it</button>
     </section>
 
-    <section class="cpcard cpC" id="cpPiv" aria-labelledby="cpCH">
-      <h3 id="cpCH">Pivot: he's drifting, switch it up<small>Tap what's happening. She gives you the next few lines to say right now.</small></h3>
+    <section data-tab="piv" class="cpcard cpC" id="cpPiv" aria-labelledby="cpCH">
+      <h3 id="cpCH">Pivot: he's drifting, switch it up<small>Tap what's happening, get the next lines.</small></h3>
       <div class="cpchips" id="cpMood"></div>
       <textarea id="cpSaid" style="min-height:60px" autocomplete="off" placeholder="What did he just say? (optional)"></textarea>
       <button type="button" class="cpbig" id="cpPivGo">Give me the next lines</button>
@@ -225,8 +253,21 @@ body.cpon{overflow:hidden}
       <button type="button" class="cpcopy hide" id="cpCopyP">Copy lines</button>
     </section>
 
-    <section class="cpcard cpE" id="cpPil" aria-labelledby="cpEH">
-      <h3 id="cpEH">Pillow talk: get to know him<small>For after the scene. Smooth ways out of it, then questions that stay sexy and flirty and can go deep. Tap any line to copy it.</small></h3>
+    <section data-tab="sto" class="cpcard cpF" id="cpSto" aria-label="Stories">
+      <div class="stgrid" id="cpStType"></div>
+      <details class="stsaid"><summary>He just said something</summary><input id="cpStSaid" autocomplete="off" placeholder="e.g. he sent $20 and asked if that's okay"></details>
+      <div class="stview hide" id="cpStView"><small id="cpStLbl"></small><div class="sttext" id="cpStText"></div></div>
+      <p class="cpheard hide" id="cpFHeard"></p>
+      <div class="strow hide" id="cpStBtns"><button type="button" class="cpbig" id="cpStNext">Next one</button><button type="button" class="cpbig stcopy" id="cpCopyF">Copy</button></div>
+      <div class="cprow hide" id="cpStMore"><button type="button" class="ghost" id="cpStKeep">Save to My stories</button><button type="button" class="ghost hide" id="cpStDel">Delete this one</button></div>
+      <details class="stwrite"><summary>Write one of my real stories</summary>
+        <textarea id="cpMyText" style="min-height:110px;margin-top:6px" autocomplete="off" placeholder="In your own words."></textarea>
+        <div class="cprow" style="margin-top:6px"><select id="cpMyType" aria-label="Story type"></select><button type="button" class="btn" id="cpMySave">Save story</button></div>
+      </details>
+    </section>
+
+    <section data-tab="pil" class="cpcard cpE" id="cpPil" aria-labelledby="cpEH">
+      <h3 id="cpEH">Pillow talk: get to know him<small>After the scene. Tap any line to copy it.</small></h3>
       <button type="button" class="cpbig" id="cpPilGo">Make it about him</button>
       <p class="cpheard hide" id="cpEHeard"></p>
       <textarea class="hide" id="cpEOut" readonly aria-label="Pillow talk for him" style="font-size:18px;line-height:1.6;min-height:220px"></textarea>
@@ -234,8 +275,8 @@ body.cpon{overflow:hidden}
       <div id="cpPilList"></div>
     </section>
 
-    <div class="cprow"><button type="button" class="ghost" id="cpClear">New caller (clear the notes)</button></div>
-    <details class="cphist" id="cpHistBox"><summary>Recent prompts and scripts</summary><div id="cpHist"></div></details>
+    <div class="cprow" data-tab="build"><button type="button" class="ghost" id="cpClear">New caller (clear the notes)</button></div>
+    <details class="cphist" data-tab="build" id="cpHistBox"><summary>Recent prompts and scripts</summary><div id="cpHist"></div></details>
   </div>
 </div>
 
@@ -2417,8 +2458,9 @@ const CP_TAGS=[
  ['Roleplay fantasy',['Blackmail fantasy','Homewrecker','Homewrecking','Cheating secret','Wife\'s best friend','Ex-girlfriend','Caught in the act','Strict boss','Office seduction','Secretary','Strict professor (adult student)','Nurse & patient','Doctor exam','Captured & interrogated','Prison guard','Mistress & butler','Queen & servant','Rich bitch','Landlady','Neighbor','Stranger on the line','Seduced into it','Femme fatale','Spy seduction','Succubus','Vampire seduction','Siren','Monster girl','Giantess']],
  ['Sensual & erotic',['Slow sensual tease','Whisper & ASMR','Moaning & breathing','Romantic domination','Erotic storytelling','Sensual JOI','Aftercare','Praise kink','Possessive lover','Worship me slowly']],
  ['Other fetishes',['Smoking fetish','Spit fantasy','Voyeur','Exhibition','Size difference','Femdom POV','Silent treatment','Teasing with other men','Jealousy play','Obsession & addiction (fantasy)']],
+ ['Stories to tell',['Story: his wife','Story: taking him from her','Story: she\'ll never know','Story: her lovers','Story: another sub\'s task','Story: a bigger spender','Story: her dating life','Story: another sissy']],
  ['His story',['First time calling, nervous','Regular caller','Was made bi-curious','Got caught dressing up','Was blackmailed (fantasy)','Lonely, needs attention','Married & secret','Just got dumped','Recently divorced','Shy virgin (adult)','Gooner','Late night, can\'t sleep','Confessing something','Ashamed of his kink','Addicted to me','Can\'t stop thinking of me','Wants to be told what to do','Stressed, needs to let go','Wants to be ruined','Wants praise','Wants it cruel','Wants it soft & slow']]];
-const CP_LONG={'JOI':'JOI (jerk off instruction)','SPH':'SPH (small penis humiliation)','CBT':'CBT (cock and ball torture, light and consensual)','Mind fuck':'mind fuck (mesmerizing, getting in his head)','CEI':'CEI (cum eating instruction)','Gooning':'gooning (long edging trance, porn-brain melt)','Hypnosis':'erotic hypnosis session (induction, deepeners, suggestions, triggers, then wake him)','Fractionation':'fractionation (taking him in and out of trance, deeper each time)','BBC fantasy':'BBC fantasy','Femdom POV':'femdom POV'};
+const CP_LONG={'JOI':'JOI (jerk off instruction)','SPH':'SPH (small penis humiliation)','CBT':'CBT (cock and ball torture, light and consensual)','Mind fuck':'mind fuck (mesmerizing, getting in his head)','CEI':'CEI (cum eating instruction)','Gooning':'gooning (long edging trance, porn-brain melt)','Hypnosis':'erotic hypnosis session (induction, deepeners, suggestions, triggers, then wake him)','Fractionation':'fractionation (taking him in and out of trance, deeper each time)','BBC fantasy':'BBC fantasy','Femdom POV':'femdom POV','Story: her lovers':'a story about her lovers and the men she lets have her','Story: another sub\'s task':'a story about what she made another sub do (a humiliating task or a big toy), so he wonders what she\'ll do to him','Story: a bigger spender':'a story about another sub who gives her more without being asked, to work his ego','Story: her dating life':'a story from her dating life','Story: another sissy':'a story about another sissy she trained','Story: his wife':'a story about his wife or partner, built from what he told her, teased into suspicion','Story: taking him from her':'a homewrecking story about pulling him away from his partner','Story: she\'ll never know':'a homewrecking story about the secret he carries home'};
 const CP_VIBE=['Flirty','Playful','Sultry','Teasing','Bratty','Mocking','Cruel','Cold & strict','Dangerous','Hypnotic','Nurturing but wicked','Sensual & slow','Possessive'];
 const CP_INT=[['Light','light: teasing and gentle, the edge only hinted at'],['Medium','medium: firm, clearly in charge, real bite'],['Hardcore','hardcore: relentless, intense and filthy, the strongest version of every element he picked, still consensual and safe']];
 const BASE='Every line should be deeply sensual and erotic, and really engaging, fun, flirty and a little dangerous, so he can\'t hang up.';
@@ -2435,16 +2477,18 @@ cp.addEventListener('click',e=>e.stopPropagation());
 function fixSet(){let fix=0;if(!VOICES.some(v=>v[0]===S.settings.voice)){S.settings.voice='glassy';fix=1}if(![5,8,12].includes(S.settings.len)){S.settings.len=5;fix=1}if(fix){try{saveState();render()}catch(e){}}}
 fixSet();setTimeout(fixSet,4000);setTimeout(fixSet,15000);
 const copy=(t,b)=>{if(typeof htlCopy==='function')return htlCopy(t,b);try{navigator.clipboard.writeText(t)}catch(e){}};
-let fav=ls('htl_cp_fav')||[],starring=false;
+let fav=ls('htl_cp_fav')||[],starring=false;const openG=new Set();
 function chips(){const q=($('#cpFind').value||'').trim().toLowerCase();fav=fav.filter(n=>CP_TAGS.some(([,l])=>l.includes(n)));
-  $('#cpSess').innerHTML=(fav.length?[['\u2605 Favorites',fav,1]]:[]).concat(CP_TAGS).map(([g,l,isF])=>{const v=l.filter(n=>!q||n.toLowerCase().includes(q)||g.toLowerCase().includes(q));return v.length?`<div class="cpg${isF?' cpfav':''}"><h4>${esc(g)}</h4><div class="cpchips">${v.map(n=>`<button type="button" data-s="${esc(n)}" class="${fav.includes(n)?'fv':''}" aria-pressed="${st.sess.includes(n)}">${esc(n)}</button>`).join('')}</div></div>`:''}).join('')||'<p class="cpsub">Nothing matches. Type it in the notes box instead.</p>';
+  $('#cpSess').innerHTML=(fav.length?[['\u2605 Favorites',fav,1]]:[]).concat(CP_TAGS).map(([g,l,isF])=>{const v=l.filter(n=>!q||n.toLowerCase().includes(q)||g.toLowerCase().includes(q));const np=l.filter(n=>st.sess.includes(n)).length;return v.length?`<details class="cpg${isF?' cpfav':''}" data-g="${esc(g)}"${q||isF||openG.has(g)?' open':''}><summary>${esc(g)}${np?` <b>${np}</b>`:''}</summary><div class="cpchips">${v.map(n=>`<button type="button" data-s="${esc(n)}" class="${fav.includes(n)?'fv':''}" aria-pressed="${st.sess.includes(n)}">${esc(n)}</button>`).join('')}</div></details>`:''}).join('')||'<p class="cpsub">Nothing matches. Type it in the notes box instead.</p>';
   $('#cpPicked').innerHTML=st.sess.map(n=>`<button type="button" data-s="${esc(n)}" aria-pressed="true">${esc(n)}</button>`).join('');$('#cpCount').textContent=st.sess.length?st.sess.length+' picked':'';
   $('#cpVibe').innerHTML=CP_VIBE.map(n=>`<button type="button" data-v="${esc(n)}" aria-pressed="${st.vibe.includes(n)}">${esc(n)}</button>`).join('');
   $('#cpInt').innerHTML=CP_INT.map(([n])=>`<button type="button" data-i="${n}" aria-pressed="${st.int===n}">${n}</button>`).join('');
   $('#cpMood').innerHTML=CP_PIV.map(([n])=>`<button type="button" data-m="${esc(n)}" aria-pressed="${pvMood===n}">${esc(n)}</button>`).join('');
   $('#cpLen').innerHTML=CP_LEN.map(m=>`<button type="button" data-l="${m}" aria-pressed="${st.len===m}">${m} min</button>`).join('');
+try{drawSt()}catch(x){}
 }
 $('#cpFind').addEventListener('input',chips);
+$('#cpSess').addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.g;if(!g||g.startsWith('\u2605')||$('#cpFind').value.trim())return;e.target.open?openG.add(g):openG.delete(g)},true);
 $('#cpVibe').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const n=b.dataset.v;st.vibe=st.vibe.includes(n)?st.vibe.filter(x=>x!==n):st.vibe.concat(n);sv();chips()};
 $('#cpInt').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;st.int=st.int===b.dataset.i?'':b.dataset.i;sv();chips()};
 $('#cpPicked').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;st.sess=st.sess.filter(x=>x!==b.dataset.s);sv();chips()};
@@ -2462,11 +2506,11 @@ function warn(m){const w=$('#cpWarn');w.textContent=m||'';w.classList.toggle('hi
 function ready(){const n=st.notes.trim();if(!n&&!st.sess.length){notes.focus();warn('Type a few words about him first, even just his name and what he likes.');return false}
   if(minorFlag(n)){warn('This is only for adult callers. Nothing was made.');return false}warn('');return true}
 function pv(){const p=persona();return `Her persona: "${p.name}" (${p.mode} mode). Callers call her "${p.title}". How she speaks: ${p.voice||'low, slow, superior, seductive'}`}
-function facts(){const L=minutes();return {L,txt:`HER NOTES FROM THE CALL (typed fast, any order, may be misspelled; read them generously, fix spellings of kink words, never invent facts about him that aren't here):\n"""${st.notes.trim()||'(none)'}"""\n${st.sess.length?`WHAT SHE TAPPED (he's into ALL of these; weave every one into one coherent session that flows naturally, one element leading into the next, never a checklist):\n${picksText()}\n`:''}${st.vibe.length?`Her vibe: ${st.vibe.join(', ')}.\n`:''}${st.int?`Intensity: ${(CP_INT.find(x=>x[0]===st.int)||['',''])[1]}.\n`:''}Always: ${BASE}\nLength: ${L.m} minutes${L.said?'':' (she didn\'t say, so use 15)'}, about ${words(L.m)} spoken words at a slow domme pace.`}}
+function facts(){const L=minutes();return {L,txt:`HER NOTES FROM THE CALL (typed fast, any order, may be misspelled; read them generously, fix spellings of kink words, never invent facts about him that aren't here):\n"""${st.notes.trim()||'(none)'}"""\n${st.sess.length?`WHAT SHE TAPPED (he's into ALL of these; weave every one into one coherent session that flows naturally, one element leading into the next, never a checklist):\n${picksText()}\n`:''}${st.vibe.length?`Her vibe: ${st.vibe.join(', ')}.\n`:''}${st.int?`Intensity: ${(CP_INT.find(x=>x[0]===st.int)||['',''])[1]}.\n`:''}${storyHook()}Always: ${BASE}\nLength: ${L.m} minutes${L.said?'':' (she didn\'t say, so use 15)'}, about ${words(L.m)} spoken words at a slow domme pace.`}}
 const SAFE=`Everyone involved is a consenting adult on a paid adult phone line. Stay inside what he said he's into. Anything physical (CBT, edging, chastity) stays light, consensual and within limits he'd agree to: no breath play, nothing that risks injury, and a stop line if he wants out. Hypnosis and trance are consensual erotic roleplay: nothing meant to hurt him after the call, and when the call ends, wake him fully. If the notes suggest anyone is under 18, write nothing but: Adults only.`;
 function hist(kind,text){logClient(kind,text);const h=ls('htl_cp_hist')||[];h.unshift({id:Date.now(),kind,notes:st.notes.trim(),text,d:Date.now()});ls('htl_cp_hist',h.slice(0,10));drawHist()}
-function drawHist(){const h=ls('htl_cp_hist')||[];$('#cpHistBox').classList.toggle('hide',!h.length);$('#cpHist').innerHTML=h.map((x,i)=>`<div class="it"><b>${x.kind==='script'?'Script':x.kind==='pivot'?'Pivot lines':x.kind==='pillow'?'Pillow talk':'Prompt'} · ${esc(new Date(x.d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</b><p>${esc((x.notes||'').slice(0,140))}</p><div class="cprow"><button type="button" class="btn" data-hc="${i}">Copy it</button><button type="button" class="ghost" data-hs="${i}">Show it</button></div></div>`).join('')}
-$('#cpHist').onclick=e=>{const h=ls('htl_cp_hist')||[];const c=e.target.closest('[data-hc]'),s=e.target.closest('[data-hs]');if(c){const x=h[+c.dataset.hc];if(x)copy(x.text,c)}if(s){const x=h[+s.dataset.hs];if(!x)return;if(x.kind==='script'){showOut('#cpScript','#cpCopyS',x.text)}else if(x.kind==='pivot'){showOut('#cpPOut','#cpCopyP',x.text)}else if(x.kind==='pillow'){showOut('#cpEOut','#cpCopyE',x.text)}else{showOut('#cpOut','#cpCopy',x.text)}}};
+function drawHist(){const h=ls('htl_cp_hist')||[];$('#cpHistBox').classList.toggle('hide',!h.length);$('#cpHist').innerHTML=h.map((x,i)=>`<div class="it"><b>${x.kind==='script'?'Script':x.kind==='pivot'?'Pivot lines':x.kind==='pillow'?'Pillow talk':x.kind==='story'?'Story':'Prompt'} · ${esc(new Date(x.d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</b><p>${esc((x.notes||'').slice(0,140))}</p><div class="cprow"><button type="button" class="btn" data-hc="${i}">Copy it</button><button type="button" class="ghost" data-hs="${i}">Show it</button></div></div>`).join('')}
+$('#cpHist').onclick=e=>{const h=ls('htl_cp_hist')||[];const c=e.target.closest('[data-hc]'),s=e.target.closest('[data-hs]');if(c){const x=h[+c.dataset.hc];if(x)copy(x.text,c)}if(s){const x=h[+s.dataset.hs];if(!x)return;if(x.kind==='script'){showOut('#cpScript','#cpCopyS',x.text)}else if(x.kind==='pivot'){tab('piv');showOut('#cpPOut','#cpCopyP',x.text)}else if(x.kind==='pillow'){tab('pil');showOut('#cpEOut','#cpCopyE',x.text)}else if(x.kind==='story'){tab('sto');stMode='';showStory('Story',x.text,false)}else{showOut('#cpOut','#cpCopy',x.text)}}};
 function showOut(ta,btn,t){const a=$(ta);a.value=t;a.classList.remove('hide');$(btn).classList.remove('hide');a.style.height='auto';a.style.height=Math.min(a.scrollHeight+6,window.innerHeight*.7)+'px'}
 // a plain prompt built right here, for when the AI isn't set up or doesn't answer
 function localPrompt(){const p=persona(),f=facts(),L=f.L,sess=st.sess.length?st.sess.map(tagLong).join(', '):'whatever session fits what he\'s into';
@@ -2487,7 +2531,7 @@ The prompt you write must, in plain direct words addressed to the script-writing
 - give the exact length: ${f.L.m} minutes, about ${words(f.L.m)} words${f.L.m>20?'; because that is long, tell it to write the script in parts of about 15 minutes each, stop each part at a natural pause (never at the finish until the last part), and wait for her to say continue':''}
 - give his name, his age if she gave one, his kinks and fetishes, what he said he wants, and the pet names or roles that fit (good boy, sissy, slave, pig...) using the real kink words, spelled right
 - describe her voice and register so it sounds like her, not like an AI
-- lay out the arc for this kind of session (for JOI: pace, edges and a countdown; for tease and denial: build, edge, deny; worship: what he worships and how, part by part of her body; hypnosis: induction, deepeners, suggestions and triggers, then wake him; gooning: a long hypnotic edge with mantras; and so on)
+- lay out the arc for this kind of session (for JOI: pace, edges and a countdown; for tease and denial: build, edge, deny; worship: what he worships and how, part by part of her body; hypnosis: induction, deepeners, suggestions and triggers, then wake him; gooning: a long hypnotic edge with mantras; if stories are asked for, where each story lands and what it should do to him; and so on)
 - ask for a speakable script: short lines, no headings, no narration, delivery cues in brackets like [slow] [breathe] [whisper] [pause]
 - say: ${SAFE}
 
@@ -2553,10 +2597,61 @@ $('#cpWrite').onclick=async()=>{if(busyB||!ready())return;const b=$('#cpWrite'),
   catch(e){if(e?.partial){ls('htl_cp_last',{text:e.partial,sess:st.sess.slice()});hist('script',e.partial)}h.textContent=(e?.partial?'She stopped partway. What she wrote is above, and Continue can pick it up. ':'')+errLine(e)}
   finally{busyB=false;b.textContent='Write it again'}};
 $('#cpCopyS').onclick=e=>copy($('#cpScript').value,e.currentTarget);
+// stories: made up in her voice, or her own saved ones. One tap tells one; the types that fit his picks come first
+const CP_ST=[['spender','Rival sub','another sub who gives her more without being asked, so his ego and his competitive streak kick in'],['lovers','Her lovers','her dates and her lovers, the men she lets have her, told so he feels smaller and hungrier'],['sub','Another sub\'s dare','what she made another sub do, like a humiliating task or a big toy, so he wonders what she will do to him'],['sissy','Another sissy','another sissy she trained, what she made her wear and do'],['dating','Dating life','her dating life: a recent date, who she let close, what she liked, teased at him'],['wife','His wife','his wife or partner and what she might really be getting up to, built from the details he gave in the notes (like the gym every day, the personal trainer), teased into suspicion and jealousy; playful fantasy, never stated as fact'],['take','Taking you from her','homewrecking: how she is pulling him away from his partner, making him want her more and choose her'],['secret','She\'ll never know','homewrecking: what they do behind his partner\'s back, the secret he carries home to her']];
+const ST_TAG={'Story: his wife':'wife','Story: taking him from her':'take','Story: she\'ll never know':'secret','Story: her lovers':'lovers','Story: another sub\'s task':'sub','Story: a bigger spender':'spender','Story: her dating life':'dating','Story: another sissy':'sissy'};
+let stMode='',stAll=false,stIdx=0,stCur='',busyF=false;
+function relTypes(){const p=st.sess,has=l=>l.some(x=>p.includes(x)),g=n=>(CP_TAGS.find(x=>x[0]===n)||['',[]])[1],r=[];
+  p.map(x=>ST_TAG[x]).filter(Boolean).forEach(t=>r.push(t));
+  const cuck=has(['Cuckold','Hotwife','Bull fantasy','BBC fantasy','Cuck humiliation','Watching her with others']),wifeN=/\b(wife|wifey|girlfriend|gf|partner|fianc\w*|missus|spouse)\b/i.test(st.notes)||has(['Married & secret']),hw=has(['Homewrecker','Homewrecking','Cheating secret','Wife\'s best friend']);
+  if(cuck&&wifeN)r.push('wife');if(hw||(cuck&&wifeN))r.push('take','secret');
+  if(cuck||has(['Teasing with other men','Jealousy play','Comparison to real men']))r.push('lovers');
+  if(has(g('Money'))||has(['Findom hypnosis']))r.push('spender');
+  if(has(g('Sissy & gender'))||has(['Sissy hypnosis','Bimbofication hypnosis']))r.push('sissy');
+  if(has(g('Humiliation'))||has(g('Control'))||has(g('Gooning'))||has(['Wants to be ruined','Wants it cruel']))r.push('sub');
+  return [...new Set(r)]}
+const myStories=()=>ls('htl_cp_stories')||[];
+const stName=t=>(CP_ST.find(x=>x[0]===t)||['','Other'])[1];
+function storyHook(){const types=[...new Set(st.sess.map(x=>ST_TAG[x]).filter(Boolean))];if(!types.length)return '';
+  const mine=myStories().filter(x=>types.includes(x.type)).slice(0,2);
+  return `STORIES: tell ${types.length>1?'these stories':'this story'} at the right moments, in her voice, short, sensual and specific, to work on his ego and spike his arousal, curiosity, jealousy and sense of danger: ${types.map(t=>(CP_ST.find(x=>x[0]===t)||['','',''])[2]).join('; ')}. They're made-up roleplay stories about consenting adults.${mine.length?` Her own real stories, to use or echo:\n${mine.map(x=>'- """'+x.text.slice(0,700)+'"""').join('\n')}`:''}\n`}
+function drawSt(){const rel=relTypes(),order=rel.concat(CP_ST.map(x=>x[0]).filter(t=>!rel.includes(t))),show=rel.length&&!stAll?rel:order,mine=myStories().length;
+  $('#cpStType').innerHTML=show.map(t=>`<button type="button" data-st="${t}" aria-pressed="${stMode===t}">${esc(stName(t))}</button>`).join('')+(rel.length&&rel.length<order.length?`<button type="button" data-st="all" class="mine" style="min-height:48px;font-size:16px">${stAll?'Only the ones that fit him':'All stories'}</button>`:'')+`<button type="button" data-st="mine" class="mine" aria-pressed="${stMode==='mine'}">My stories${mine?' ('+mine+')':''}</button>`;
+  $('#cpMyType').innerHTML=CP_ST.concat([['other','Other','']]).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}
+function showStory(label,text,own){$('#cpStLbl').textContent=label;$('#cpStText').textContent=text;stCur=text;$('#cpStView').classList.remove('hide');$('#cpStBtns').classList.remove('hide');$('#cpStMore').classList.remove('hide');$('#cpStKeep').classList.toggle('hide',!!own);$('#cpStDel').classList.toggle('hide',!own);$('#cpStDel').textContent='Delete this one';$('#cpStDel').dataset.arm=''}
+function showMine(){const all=myStories(),h=$('#cpFHeard');if(!all.length){$('#cpStView').classList.add('hide');$('#cpStBtns').classList.add('hide');$('#cpStMore').classList.add('hide');h.textContent='No saved stories yet. Write one below, or save one she tells.';h.classList.remove('hide');return}
+  h.classList.add('hide');stIdx=(stIdx+all.length)%all.length;const x=all[stIdx];showStory(`My story ${stIdx+1} of ${all.length} · ${stName(x.type)}`,x.text,true)}
+async function tellStory(t){const h=$('#cpFHeard'),said=$('#cpStSaid').value.trim(),mdl=ls('htl_cp_model')||'';if(busyF)return;
+  if(minorFlag(st.notes+' '+said)){warn('This is only for adult callers. Nothing was made.');return}
+  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for on the Build tab. My stories still work.';h.classList.remove('hide');return}
+  const kind=(CP_ST.find(x=>x[0]===t)||['','',''])[2],mine=myStories().filter(x=>x.type===t).slice(0,2);
+  busyF=true;h.textContent='She\'s thinking of one...';h.classList.remove('hide');$('#cpStNext').textContent='...';
+  const f=facts(),mv=(S.settings.mentorVoice||'').trim()||MENTOR_DEFAULT,mn=(S.settings.mentorName||'').trim();
+  const ask=`You are ${mn||'her mentor'}: a seasoned pro-domme and phone actress who knows that a well-told story about someone else gets under a caller's skin faster than anything said to him directly. How you talk: ${mv}
+
+She's LIVE on a call and wants a story to tell him right now, as her, straight to him: ${kind}.${said?' What he just said or did: "'+said+'". Answer that first, then slide into the story.':''}
+
+${pv()}
+
+${f.txt}
+${mine.length?'\nHer own real stories of this kind, for her details and voice (keep it consistent with them, never copy them word for word):\n'+mine.map(x=>'- """'+x.text.slice(0,700)+'"""').join('\n')+'\n':''}${stCur&&stMode===t?'\nShe just told this one, so make the next one different:\n"""'+stCur.slice(0,600)+'"""\n':''}
+Make it up. A short story she can tell in about a minute: 6 to 12 spoken lines, specific and vivid (a name or a nickname for the other person, a place, one detail he can't stop picturing). Weave in what he's into from her notes and picks, at her vibe and exactly at the How hard she chose, deeply sensual and erotic. Build it so it plays on his ego and spikes his arousal, curiosity, jealousy and sense of danger, and end by turning it back on him, so he's left wondering what she'll do to him, or what he'll do to measure up. Delivery cues in brackets like [slow] [laugh softly] [pause] where they help. Only the words she says, nothing else. The people in it are consenting adults. ${SAFE}`;
+  try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:800});const out=String(r.text||'').trim();if(!out)throw new Error('empty');h.classList.add('hide');showStory(stName(t),out,false);hist('story',out)}
+  catch(e){h.textContent=(e?.code==='no_credit'?'That account is out of credit. Pick another model on the Build tab.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'.')+' My stories still work.';h.classList.remove('hide')}
+  finally{busyF=false;$('#cpStNext').textContent='Next one'}}
+$('#cpStType').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;const t=b.dataset.st;
+  if(t==='all'){stAll=!stAll;drawSt();return}
+  stMode=t;drawSt();if(t==='mine'){stIdx=0;showMine()}else tellStory(t)};
+$('#cpStNext').onclick=()=>{if(stMode==='mine'){stIdx++;showMine()}else if(stMode)tellStory(stMode)};
+$('#cpCopyF').onclick=e=>{if(stCur)copy(stCur,e.currentTarget)};
+function saveStory(text,type){const all=myStories();all.unshift({id:Date.now(),type,text:text.trim(),d:Date.now()});ls('htl_cp_stories',all.slice(0,200));drawSt()}
+$('#cpMySave').onclick=()=>{const t=$('#cpMyText').value.trim();if(!t){$('#cpMyText').focus();return}if(minorFlag(t)){warn('This is only for adult stories. Nothing was saved.');return}saveStory(t,$('#cpMyType').value);$('#cpMyText').value='';const b=$('#cpMySave');b.textContent='Saved';setTimeout(()=>b.textContent='Save story',1400)};
+$('#cpStKeep').onclick=()=>{if(!stCur)return;saveStory(stCur,stMode&&stMode!=='mine'?stMode:'other');const b=$('#cpStKeep');b.textContent='Saved';setTimeout(()=>b.textContent='Save to My stories',1400)};
+$('#cpStDel').onclick=()=>{const b=$('#cpStDel');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete';return}const all=myStories();all.splice(stIdx,1);ls('htl_cp_stories',all);drawSt();showMine()};
 // client cards: kept on this phone only
 let clients=ls('htl_cp_clients')||[],curC=ls('htl_cp_cur')||'',delArm=false;
 const fmtD=d=>new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric'});
-const KN={prompt:'prompt',script:'script',pivot:'pivot',pillow:'pillow talk'};
+const KN={prompt:'prompt',script:'script',pivot:'pivot',pillow:'pillow talk',story:'story'};
 function drawClients(){clients=ls('htl_cp_clients')||[];if(curC&&!clients.some(c=>c.id===curC))curC='';
   $('#cpClients').innerHTML=clients.length?clients.slice().sort((a,b)=>b.updated-a.updated).map(c=>`<button type="button" data-cl="${c.id}" aria-pressed="${c.id===curC}">${esc(c.name)}${c.age?' · '+esc(String(c.age)):''}</button>`).join(''):'<span class="cpsub" style="margin:0">No cards yet. Type his name and tap Save card.</span>';
   const c=clients.find(x=>x.id===curC),i=$('#cpCInfo');$('#cpCDel').classList.toggle('hide',!c);$('#cpCDel').textContent='Delete card';delArm=false;
@@ -2599,12 +2694,11 @@ function contText(){const last=ls('htl_cp_last')||{text:'',sess:[]},grok=$('#cpL
   return {prev:grok||last.text||'',fresh,dir:m+(fresh.length&&how!=='Keep going'?'; bring in what she just tapped: '+fresh.join(', '):'')+(next?'. Her direction: '+next:'')}}
 $('#cpHow').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;how=b.dataset.h;drawHow()};
 function drawHow(){$('#cpHow').innerHTML=CP_HOW.map(([n])=>`<button type="button" data-h="${esc(n)}" aria-pressed="${how===n}">${esc(n)}</button>`).join('')}
-$('#cpJumpC').onclick=()=>{$('#cpCont').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#cpContW').onclick=async()=>{if(busyD)return;const b=$('#cpContW'),h=$('#cpCHeard'),mdl=ls('htl_cp_model')||'',c=contText();
   if(minorFlag(st.notes+' '+$('#cpNext').value+' '+$('#cpLast').value)){warn('This is only for adult callers. Nothing was made.');return}
   if(!c.prev&&!st.notes.trim()&&!st.sess.length){h.textContent='Write a script first, or paste Grok\'s last lines in the box above.';h.classList.remove('hide');return}
-  if(how==='Next roleplay'&&!c.fresh.length&&!$('#cpNext').value.trim()){h.textContent='Tap the new roleplay in the list above, or type where it should go.';h.classList.remove('hide');return}
-  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for in the script part above, or add your key in Personas & settings.';h.classList.remove('hide');return}
+  if(how==='Next roleplay'&&!c.fresh.length&&!$('#cpNext').value.trim()){h.textContent='Tap the new roleplay on the Build tab, or type where it should go.';h.classList.remove('hide');return}
+  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for on the Build tab, or add your key in Personas & settings.';h.classList.remove('hide');return}
   const m=minutes().m,n=Math.ceil(m/15);busyD=true;b.textContent='She\'s writing the next part...';h.textContent=n>1?`About ${m} more minutes, in ${n} parts. Part 1 lands here first.`:'It lands right here.';h.classList.remove('hide');
   try{const t=await writeLong(m,mdl,c.dir,c.prev,(all,i,n)=>{showOut('#cpCOut','#cpCopyC',all);if(n>1)h.textContent=i<n?`Part ${i} of ${n} is in. She's writing part ${i+1}...`:`All ${n} parts are in.`});
     h.textContent=`About ${m} more minutes, written by ${modelName(mdl)}. Tap Write the next part again whenever he wants more.`;hist('script',t);ls('htl_cp_last',{text:(c.prev?c.prev+'\n\n':'')+t,sess:st.sess.slice()});$('#cpLast').value=''}
@@ -2612,7 +2706,7 @@ $('#cpContW').onclick=async()=>{if(busyD)return;const b=$('#cpContW'),h=$('#cpCH
   finally{busyD=false;b.textContent='Write the next part'}};
 $('#cpContP').onclick=()=>{const h=$('#cpCHeard'),c=contText(),L=minutes(),p=persona();
   if(minorFlag(st.notes+' '+$('#cpNext').value+' '+$('#cpLast').value)){warn('This is only for adult callers. Nothing was made.');return}
-  if(how==='Next roleplay'&&!c.fresh.length&&!$('#cpNext').value.trim()){h.textContent='Tap the new roleplay in the list above, or type where it should go.';h.classList.remove('hide');return}
+  if(how==='Next roleplay'&&!c.fresh.length&&!$('#cpNext').value.trim()){h.textContent='Tap the new roleplay on the Build tab, or type where it should go.';h.classList.remove('hide');return}
   const t=`Continue the script, straight on from where it stopped. No recap, no new greeting, same voice: me, ${p.name}, talking straight to him on my adult phone line, first person, short spoken lines, delivery cues in brackets like [slow] [whisper] [pause].
 
 What happens now: ${c.dir}.
@@ -2633,12 +2727,11 @@ const CP_PIL=[
  ['Bringing him back next time',['I want to hear how that goes. Call me and tell me.','Next time, I want you to come back with an answer to that.','I\'m going to think about what you said. Don\'t make me wait too long.','You\'ve got homework: think about that fantasy, and tell me all of it next call.','Same time next week? I\'ll be in the mood to ruin you again.']]];
 function drawPil(){$('#cpPilList').innerHTML=CP_PIL.map(([g,l],i)=>`<details${i===0?' open':''}><summary>${esc(g)}</summary>${l.map(x=>`<button type="button" class="ln" data-pl="${esc(x)}">${esc(x)}</button>`).join('')}</details>`).join('')}
 $('#cpPilList').onclick=e=>{const b=e.target.closest('[data-pl]');if(!b)return;copy(b.dataset.pl,b);b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),1200)};
-$('#cpJumpE').onclick=()=>{$('#cpPil').scrollIntoView({behavior:'smooth',block:'start'})};
 let busyE=false;
 $('#cpPilGo').onclick=async()=>{if(busyE)return;const b=$('#cpPilGo'),h=$('#cpEHeard'),mdl=ls('htl_cp_model')||'';
   if(minorFlag(st.notes)){warn('This is only for adult callers. Nothing was made.');return}
-  if(!st.notes.trim()&&!st.sess.length){h.textContent='Type a little about him in the notes up top, and she\'ll make it about him. The lines below work for anyone.';h.classList.remove('hide');return}
-  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for in the script part above, or add your key in Personas & settings. The lines below work for anyone.';h.classList.remove('hide');return}
+  if(!st.notes.trim()&&!st.sess.length){h.textContent='Type a little about him in the notes on the Build tab, and she\'ll make it about him. The lines below work for anyone.';h.classList.remove('hide');return}
+  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for on the Build tab, or add your key in Personas & settings. The lines below work for anyone.';h.classList.remove('hide');return}
   busyE=true;b.textContent='She\'s on it...';h.classList.add('hide');
   const f=facts(),mv=(S.settings.mentorVoice||'').trim()||MENTOR_DEFAULT,mn=(S.settings.mentorName||'').trim(),last=(ls('htl_cp_last')||{}).text||'';
   const ask=`You are ${mn||'her mentor'}: a seasoned pro-domme and phone actress who knows that the talk after the scene is what turns a caller into a regular. How you talk: ${mv}
@@ -2657,18 +2750,19 @@ Give her, in her voice, talking straight to him, using his name if she has it an
 
 Plain lines she can read, with a short label before each group. Delivery cues in brackets only where they help. Nothing else before or after. ${SAFE}`;
   try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:900});const t=String(r.text||'').trim();if(!t)throw new Error('empty');showOut('#cpEOut','#cpCopyE',t);hist('pillow',t)}
-  catch(e){h.textContent=(e?.code==='no_credit'?'That account is out of credit. Pick another model in the script part.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'.')+' The lines below work for anyone.';h.classList.remove('hide')}
+  catch(e){h.textContent=(e?.code==='no_credit'?'That account is out of credit. Pick another model on the Build tab.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'.')+' The lines below work for anyone.';h.classList.remove('hide')}
   finally{busyE=false;b.textContent='Make more about him'}};
 $('#cpCopyE').onclick=e=>copy($('#cpEOut').value,e.currentTarget);
 // pivot: he's drifting, she needs the next lines now
 const CP_PIV=[['Bored / gone quiet','he has gone quiet or sounds bored'],['Wants more intense','he wants it harder, more intense'],['Wants it softer','he wants it softer and slower'],['About to finish too soon','he is close to finishing too early'],['Wants to hang up','he is about to end the call'],['Stalling on paying','he is hesitating to pay or tribute'],['Distracted','he sounds distracted'],['Asking for something new','he is asking for something new'],['Wants to stay longer','he wants to keep going longer'],['Near the end','the call is near its end and she wants him back next time']];
 let pvMood='',busyC=false;
 $('#cpMood').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;pvMood=pvMood===b.dataset.m?'':b.dataset.m;chips()};
-$('#cpJump').onclick=()=>{$('#cpPiv').scrollIntoView({behavior:'smooth',block:'start'})};
+function tab(t){cp.dataset.tab=t;document.querySelectorAll('#cpTabs [data-tab-go]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tabGo===t));cp.scrollTop=0;warn('')}
+$('#cpTabs').onclick=e=>{const b=e.target.closest('[data-tab-go]');if(b)tab(b.dataset.tabGo)};
 $('#cpPivGo').onclick=async()=>{if(busyC)return;const b=$('#cpPivGo'),h=$('#cpPHeard'),said=$('#cpSaid').value.trim(),mdl=ls('htl_cp_model')||'';
   if(!pvMood&&!said){h.textContent='Tap what\'s happening, or type what he just said.';h.classList.remove('hide');return}
   if(minorFlag(st.notes+' '+said)){warn('This is only for adult callers. Nothing was made.');return}
-  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for in the script part above, or add your key in Personas & settings.';h.classList.remove('hide');return}
+  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for on the Build tab, or add your key in Personas & settings.';h.classList.remove('hide');return}
   busyC=true;b.textContent='She\'s on it...';h.classList.add('hide');
   const f=facts(),mv=(S.settings.mentorVoice||'').trim()||MENTOR_DEFAULT,mn=(S.settings.mentorName||'').trim(),m=(CP_PIV.find(x=>x[0]===pvMood)||['',''])[1];
   const ask=`You are ${mn||'her mentor'}: a seasoned pro-domme and phone actress who has run every kind of femdom session. How you talk: ${mv}
@@ -2681,12 +2775,12 @@ ${f.txt}
 
 Give her the next 3 to 6 lines to say out loud, as her, straight to him, that pivot the call and pull him back in: a sharp turn, a new tease or demand that fits what he's into, and something that keeps him on the line. Use his name if she has it. Delivery cues in brackets like [slow] [whisper] [pause]. Only the lines she says, nothing else. ${SAFE}`;
   try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:700});const t=String(r.text||'').trim();if(!t)throw new Error('empty');showOut('#cpPOut','#cpCopyP',t);hist('pivot',t)}
-  catch(e){h.textContent=e?.code==='no_credit'?'That account is out of credit. Pick another model in the script part.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'. Try again.';h.classList.remove('hide')}
+  catch(e){h.textContent=e?.code==='no_credit'?'That account is out of credit. Pick another model on the Build tab.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'. Try again.';h.classList.remove('hide')}
   finally{busyC=false;b.textContent='Give me more lines'}};
 $('#cpCopyP').onclick=e=>copy($('#cpPOut').value,e.currentTarget);
-$('#cpClear').onclick=()=>{curC='';ls('htl_cp_cur','');$('#cpCName').value='';$('#cpCAge').value='';drawClients();st={notes:'',sess:[],len:0,vibe:[],int:''};sv();notes.value='';pvMood='';$('#cpSaid').value='';$('#cpFind').value='';chips();ls('htl_cp_last',null);$('#cpNext').value='';$('#cpLast').value='';['#cpOut','#cpCopy','#cpHeard','#cpScript','#cpCopyS','#cpWHeard','#cpPOut','#cpCopyP','#cpPHeard','#cpCOut','#cpCopyC','#cpCHeard','#cpEOut','#cpCopyE','#cpEHeard'].forEach(s=>$(s).classList.add('hide'));$('#cpMake').textContent='Make the prompt';$('#cpWrite').textContent='Write the script';warn('');notes.focus()};
+$('#cpClear').onclick=()=>{curC='';ls('htl_cp_cur','');$('#cpCName').value='';$('#cpCAge').value='';drawClients();st={notes:'',sess:[],len:0,vibe:[],int:''};sv();notes.value='';pvMood='';$('#cpSaid').value='';$('#cpFind').value='';chips();ls('htl_cp_last',null);$('#cpNext').value='';$('#cpLast').value='';['#cpOut','#cpCopy','#cpHeard','#cpScript','#cpCopyS','#cpWHeard','#cpPOut','#cpCopyP','#cpPHeard','#cpCOut','#cpCopyC','#cpCHeard','#cpEOut','#cpCopyE','#cpEHeard','#cpStView','#cpStBtns','#cpStMore','#cpFHeard'].forEach(s=>$(s).classList.add('hide'));$('#cpMake').textContent='Make the prompt';$('#cpWrite').textContent='Write the script';warn('');notes.focus()};
 let pushed=false;
-function open(){fixSet();notes.value=st.notes;chips();drawHow();drawPil();drawClients();runTimer();{const c=(ls('htl_cp_clients')||[]).find(x=>x.id===curC);$('#cpCName').value=c?c.name:'';$('#cpCAge').value=c&&c.age?c.age:''}modelList();drawHist();cp.classList.remove('hide');document.body.classList.add('cpon');try{history.pushState({cp:1},'');pushed=true}catch(e){}setTimeout(()=>notes.focus(),60)}
+function open(){fixSet();tab('build');notes.value=st.notes;chips();drawHow();drawPil();drawSt();drawClients();runTimer();{const c=(ls('htl_cp_clients')||[]).find(x=>x.id===curC);$('#cpCName').value=c?c.name:'';$('#cpCAge').value=c&&c.age?c.age:''}modelList();drawHist();cp.classList.remove('hide');document.body.classList.add('cpon');try{history.pushState({cp:1},'');pushed=true}catch(e){}setTimeout(()=>notes.focus(),60)}
 function close(fromPop){clearInterval(tick);cp.classList.add('hide');document.body.classList.remove('cpon');try{fmHide()}catch(e){}if(pushed&&!fromPop){pushed=false;try{history.back()}catch(e){}}pushed=false}
 $('#cpOpen').onclick=open;$('#cpClose').onclick=()=>close(false);
 addEventListener('popstate',()=>{if(!cp.classList.contains('hide'))close(true)});
