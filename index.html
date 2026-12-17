@@ -107,7 +107,7 @@ body.cpon{overflow:hidden}
 .cpmodel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}
 .cpmodel select{flex:1 1 220px;min-height:44px;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;border:1.5px solid rgba(255,255,255,.3);padding:0 10px;font-size:15px}
 .cpmodel select{font-size:18px;min-height:52px}
-.cpseason select{flex:0 1 auto;min-height:44px;font-size:16px;border-radius:999px}.cp[data-tab=hi] .cpseason,.cp[data-tab=piv] .cpseason{display:none!important}
+.cpseason select{flex:0 1 auto;min-height:44px;font-size:16px;border-radius:999px}.cp[data-tab=piv] .cpseason{display:none!important}
 .cpmodel.cptop{padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);font-weight:700}
 .cprow{display:flex;gap:8px;flex-wrap:wrap}
 .cprow .ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff;min-height:44px}
@@ -2566,9 +2566,9 @@ function autoSeason(){const {year:y,month:m,day:d}=torontoDate(),t=Date.UTC(y,m-
  const ea=easterOf(y).getTime();if(t>=ea-2*D&&t<=ea+D)return 'easter';
  if(m===10){const first=new Date(Date.UTC(y,9,1)).getUTCDay(),mon2=1+((8-first)%7)+7;if(d>=mon2-3&&d<=mon2)return 'thanksgiving';if(d>=15)return 'halloween'}
  const md=m*100+d;return md>=321&&md<=620?'spring':md>=621&&md<=921?'summer':md>=922&&md<=1220?'fall':'winter'}
-const seasonPick=()=>{const v=ls('htl_cp_season');return v==='off'||SEASONS[v]?v:'auto'};
+const seasonPick=()=>{const v=ls('htl_cp_season');return v==='auto'||SEASONS[v]?v:'off'};
 const seasonNow=()=>{const v=seasonPick();return v==='off'?'':v==='auto'?autoSeason():v};
-function drawSeason(){const sel=$('#cpSeason'),a=autoSeason();sel.innerHTML=`<option value="auto">${esc(SEASONS[a][0])} (auto)</option><option value="off">Off</option>`+Object.keys(SEASONS).map(k=>`<option value="${k}">${esc(SEASONS[k][0])}</option>`).join('');sel.value=seasonPick()}
+function drawSeason(){const sel=$('#cpSeason'),a=autoSeason();sel.innerHTML=`<option value="off">Off</option><option value="auto">Auto (${esc(SEASONS[a][0])} now)</option>`+Object.keys(SEASONS).map(k=>`<option value="${k}">${esc(SEASONS[k][0])}</option>`).join('');sel.value=seasonPick()}
 $('#cpSeason').onchange=e=>{ls('htl_cp_season',e.target.value);drawSeason()};
 function seasonRule(){const k=seasonNow();return k?` THE TIME OF YEAR: it's ${SEASONS[k][1]}. Let it color the session lightly, the way a real domme lets the time of year slip into what she'd say anyway: a passing touch, or a framing she uses once or twice, in her own voice. She never announces a theme, never calls it seasonal or themed, and it never takes over what he's into.`:''}
 function subVoice(){const v=String((S.settings||{}).subVoice||'').trim();return v?` HOW SHE SPEAKS TO HIM, in her own words (follow this on top of everything above):\n"""${v.slice(0,2000)}"""`:''}
