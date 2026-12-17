@@ -107,6 +107,7 @@ body.cpon{overflow:hidden}
 .cpmodel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}
 .cpmodel select{flex:1 1 220px;min-height:44px;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;border:1.5px solid rgba(255,255,255,.3);padding:0 10px;font-size:15px}
 .cpmodel select option{color:#000}
+.cpmodel.cptop{padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);font-weight:700}
 .cprow{display:flex;gap:8px;flex-wrap:wrap}
 .cprow .ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff;min-height:44px}
 .cphist{border-top:1px solid rgba(255,255,255,.15);padding-top:10px}
@@ -182,6 +183,7 @@ body.cpon{overflow:hidden}
   <div class="cpw">
     <div class="cpt"><h2 id="cpH">On a call</h2><button type="button" class="x" id="cpClose">Close</button></div>
     <nav class="cptabs" id="cpTabs" aria-label="Sections"><button type="button" data-tab-go="hi" aria-pressed="true">Greeting</button><button type="button" data-tab-go="build">Script builder</button><button type="button" data-tab-go="sto" class="t-sto">Stories</button><button type="button" data-tab-go="piv" class="t-piv">Pivot</button><button type="button" data-tab-go="pil" class="t-pil">Pillow talk</button></nav>
+    <div class="cpmodel cptop"><label for="cpModel">Your mentor's model</label><select id="cpModel"></select></div>
     <p class="cpwarn hide" id="cpWarn"></p>
 
     <section data-tab="build" class="cpcard cpA" aria-labelledby="cpAH">
@@ -194,8 +196,6 @@ body.cpon{overflow:hidden}
 
     <section data-tab="build" class="cpcard cpB" aria-labelledby="cpBH">
       <h3 id="cpBH">Or your mentor writes the script herself<small>She writes it in your voice.</small></h3>
-      <div class="cpmodel"><label for="cpModel">Model for her scripts</label><select id="cpModel"></select></div>
-      <div class="cpsub" style="margin:0">Only used here. The rest of the app keeps the model you set in Personas &amp; settings.</div>
       <button type="button" class="cpbig" id="cpWrite">Write the script</button>
       <p class="cpheard hide" id="cpWHeard"></p>
       <textarea class="hide" id="cpScript" readonly aria-label="Your script"></textarea>
@@ -2483,8 +2483,8 @@ const STYLE_SH={'Erotic':'charged with sex in every line','Sensual':'slow, warm,
 const STYLE_CH=Object.keys(STYLE_SH);
 const kinksOf=()=>st.sess.filter(x=>!STYLE_CH.includes(x));
 function styleRule(){const p=st.sess.filter(x=>STYLE_CH.includes(x)),hot=p.includes('Explicit')||p.includes('Nasty & dirty');
- return ` HOW IT SOUNDS (always): erotic and sensual means vivid, body-specific, sensory description that pulls him into seeing and feeling it in the moment, so he fantasizes while she talks. Describe her body and what's happening through texture, softness, shape, weight, warmth, scent, movement and rhythm (how it moves when she walks or rolls her hips, how it would feel under his hands or on his face), and what he'd feel and want, building the picture slowly until he's hypnotized by it. Never just name a body part or an act and attach an abstract claim to it (like saying it "holds all the power"); show it so he can see it.${p.length?' She picked these, so lean hard into each: '+p.map(x=>x+' ('+STYLE_SH[x]+')').join('; ')+'.':''}${hot?' Make it sexually explicit and filthy: name things plainly, say exactly what he wants to do and where, no euphemisms.':''}`}
-const BASE='Every line should be deeply sensual and erotic, and really engaging, fun, flirty and a little dangerous, so he can\'t hang up.';
+ return ` TWO REGISTERS, ONE VOICE. (1) DESCRIPTION, whenever she's describing her body, his, sex, an act or the fantasy: erotic and sensual means vivid, body-specific, sensory description that pulls him into seeing and feeling it in the moment, so he fantasizes while she talks. Describe her body and what's happening through texture, softness, shape, weight, warmth, scent, movement and rhythm (how it moves when she walks or rolls her hips, how it would feel under his hands or on his face), and what he'd feel and want, building the picture slowly until he's hypnotized by it. Never just name a body part or an act and attach an abstract claim to it (like saying it "holds all the power"); show it so he can see it.${p.length?' She picked these, so lean hard into each: '+p.map(x=>x+' ('+STYLE_SH[x]+')').join('; ')+'.':''}${hot?' Make it sexually explicit and filthy: name things plainly, say exactly what he wants to do and where, no euphemisms.':''} (2) TALK, everything else: talking to him, orders, questions, banter, reactions, praise, teasing, transitions, instructions.${TALK} The style picks and the vivid writing shape only the description passages, never the talk. She moves between the two the way a real woman does, so her voice has a pulse.`}
+const BASE='Keep it sexy, engaging, fun, flirty and a little dangerous, so he can\'t hang up.';
 const tagLong=n=>CP_LONG[n]||n;
 function picksText(){if(!kinksOf().length)return '';return CP_TAGS.filter(([g])=>g!=='Sensual & erotic').map(([g,l])=>{const p=l.filter(x=>st.sess.includes(x));return p.length?`- ${g}: ${p.map(tagLong).join(', ')}`:''}).filter(Boolean).concat(kinksOf().filter(x=>!CP_TAGS.some(([,l])=>l.includes(x))).map(x=>'- '+x)).join('\n')}
 const CP_LEN=[5,10,15,30,45,60];
@@ -2529,6 +2529,10 @@ function ready(){const n=st.notes.trim();if(!n&&!st.sess.length){notes.focus();w
 function pv(){const p=persona();return `Her persona: "${p.name}" (${p.mode} mode). Callers call her "${p.title}". How she speaks: ${p.voice||'low, slow, superior, seductive'}`}
 function facts(){const L=minutes();return {L,txt:`HER NOTES FROM THE CALL (typed fast, any order, may be misspelled; read them generously, fix spellings of kink words, never invent facts about him that aren't here):\n"""${st.notes.trim()||'(none)'}"""\n${kinksOf().length?`WHAT SHE TAPPED (he's into ALL of these; weave every one into one coherent session that flows naturally, one element leading into the next, never a checklist):\n${picksText()}\n`:''}${st.vibe.length?`Her vibe: ${st.vibe.join(', ')}.\n`:''}${st.int?`Intensity: ${(CP_INT.find(x=>x[0]===st.int)||['',''])[1]}.\n`:''}${storyHook()}Always: ${BASE}\nLength: ${L.m} minutes${L.said?'':' (she didn\'t say, so use 15)'}, about ${words(L.m)} spoken words at a slow domme pace.`}}
 const SAFE=`Everyone involved is a consenting adult on a paid adult phone line. Stay inside what he said he's into. Anything physical (CBT, edging, chastity) stays light, consensual and within limits he'd agree to: no breath play, nothing that risks injury, and a stop line if he wants out. Hypnosis and trance are consensual erotic roleplay: nothing meant to hurt him after the call, and when the call ends, wake him fully. If the notes suggest anyone is under 18, write nothing but: Adults only. Whenever she asks him anything, she never caters to him or hands him the wheel: no "what are you craving?", "what do you want?", "what would you like?" or "what can I do for you?". Every question lands either as an order or as framed for her own amusement. She is always steering, and he performs or confesses for her entertainment.`;
+// her own gathered references: real domme replies from X and Reddit (XR) and real lines per category (CATV)
+function realVoice(n=10){const xr=shuf(XR).slice(0,n).map(r=>`He said "${r[0]}". A real domme answered: "${r[1]}" (the stiff AI version would be: "${r[3]}")`).join('\n'),cv=shuf(CATV).slice(0,4).map(c=>shuf(c[2]).slice(0,2).map(l=>'"'+l+'"').join(' / ')).join('\n');return `THE VOICE TO MATCH. These are real women on real domme accounts, from the references she gathered. Take their attitude, their length and how offhand they are, but she's saying it out loud on a phone call, so turn it into spoken words (no emoji, abbreviations or text shorthand). Never copy them word for word.\n${xr}\n${cv}`}
+const TALK=` It's a real woman's human voice on a phone call: the cadence and attitude of femdoms online, but shaped to be spoken and heard out loud. Spoken rhythm, breath and pauses, natural phrasing, contractions, short and offhand, the way she'd actually talk to a guy on the phone. Dominant without trying to sound dominant. Nothing text-only: no emoji, abbreviations, texting shorthand or written-out sounds that only work on a screen. No taglines, no grand welcome, no announcing who she is, her reputation or her rules, no mystique or legend framing (nothing like "you found me", "the one they whisper about", "welcome"), no "I'm not here to..." declarations, no lines about whether his name deserves to be in her mouth, no poetic one-liners, no dramatic fragments. If a line sounds like a movie trailer, a perfume ad or an Instagram caption, it's wrong. Match the attitude of the real domme replies she gathered, said out loud.`;
+const HUMAN=' HOW SHE SOUNDS:'+TALK;
 function hist(kind,text){logClient(kind,text);const h=ls('htl_cp_hist')||[];h.unshift({id:Date.now(),kind,notes:st.notes.trim(),text,d:Date.now()});ls('htl_cp_hist',h.slice(0,10));drawHist()}
 function drawHist(){const h=ls('htl_cp_hist')||[];$('#cpHistBox').classList.toggle('hide',!h.length);$('#cpHist').innerHTML=h.map((x,i)=>`<div class="it"><b>${x.kind==='script'?'Script':x.kind==='pivot'?'Pivot lines':x.kind==='pillow'?'Pillow talk':x.kind==='story'?'Story':x.kind==='greeting'?'Hello':'Prompt'} · ${esc(new Date(x.d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</b><p>${esc((x.notes||'').slice(0,140))}</p><div class="cprow"><button type="button" class="btn" data-hc="${i}">Copy it</button><button type="button" class="ghost" data-hs="${i}">Show it</button></div></div>`).join('')}
 $('#cpHist').onclick=e=>{const h=ls('htl_cp_hist')||[];const c=e.target.closest('[data-hc]'),s=e.target.closest('[data-hs]');if(c){const x=h[+c.dataset.hc];if(x)copy(x.text,c)}if(s){const x=h[+s.dataset.hs];if(!x)return;if(x.kind==='greeting'){tab('hi');showHi([['Your opening',x.text]],'From earlier')}else if(x.kind==='script'){tab('build');showOut('#cpScript','#cpCopyS',x.text)}else if(x.kind==='pivot'){tab('piv');showOut('#cpPOut','#cpCopyP',x.text)}else if(x.kind==='pillow'){tab('pil');showOut('#cpEOut','#cpCopyE',x.text)}else if(x.kind==='story'){tab('sto');stMode='';showStory('Story',x.text,false)}else{tab('build');showOut('#cpOut','#cpCopy',x.text)}}};
@@ -2556,6 +2560,8 @@ The prompt you write must, in plain direct words addressed to the script-writing
 - lay out the arc for this kind of session (for JOI: pace, edges and a countdown; for tease and denial: build, edge, deny; worship: what he worships and how, part by part of her body; hypnosis: induction, deepeners, suggestions and triggers, then wake him; gooning: a long hypnotic edge with mantras; if stories are asked for, where each story lands and what it should do to him; and so on)
 - ask for a speakable script: short lines, no headings, no narration, delivery cues in brackets like [slow] [breathe] [whisper] [pause]
 - say: ${SAFE}${styleRule()}
+- give it these real domme lines as the voice to match for the talk parts:
+${realVoice(8)}
 
 ${pv()}
 
@@ -2605,7 +2611,9 @@ How to write it:
 - for hypnosis or trance: real hypnotic language, a smooth induction, deepeners, repetition and triggers, slow pacing with long pauses
 - short spoken lines with room to breathe; delivery cues in brackets like [slow] [breathe] [whisper] [pause] [laugh softly]; spots where she lets him answer marked [let him answer]
 - no headings, no part labels, no narration, no notes to her before or after: only the words she says and the cues
-- ${SAFE}${styleRule()}`}
+- ${SAFE}${styleRule()}
+
+${realVoice(8)}`}
 async function writeLong(m,mdl,cont,prev,onPart){const n=Math.max(1,Math.ceil(m/15)),pm=Math.round(m/n),f=facts();let all='';
   for(let i=0;i<n;i++){const r=await SAM(scriptAsk(f,i,n,pm,(prev||'')+(all?'\n'+all:''),cont),{cache:false,model:mdl||undefined,maxTokens:Math.min(12000,words(pm)*2+800)});const t=String(r.text||'').trim();if(!t)throw Object.assign(new Error('empty'),{partial:all});all=all?all+'\n\n'+t:t;onPart(all,i+1,n)}
   return all}
@@ -2655,7 +2663,7 @@ function showMine(){const all=mineSorted(),h=$('#cpFHeard');if(!all.length){$('#
   h.classList.add('hide');stIdx=(stIdx+all.length)%all.length;const x=all[stIdx],fit=relTypes().includes(x.type);showStory(`My story ${stIdx+1} of ${all.length} · ${stName(x.type)}${fit?' · fits him':''}`,x.text,true)}
 async function tellStory(t){const h=$('#cpFHeard'),said=$('#cpStSaid').value.trim(),mdl=ls('htl_cp_model')||'';if(busyF)return;
   if(minorFlag(st.notes+' '+said)){warn('This is only for adult callers. Nothing was made.');return}
-  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for on the Script builder tab. My stories still work.';h.classList.remove('hide');return}
+  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for at the top. My stories still work.';h.classList.remove('hide');return}
   const kind=stKind(t),mine=myStories().filter(x=>x.type===t).slice(0,2),his=($('#cpStHis').value||'').trim();
   busyF=true;h.textContent='She\'s thinking of one...';h.classList.remove('hide');$('#cpStNext').textContent='...';
   const f=facts(),mv=(S.settings.mentorVoice||'').trim()||MENTOR_DEFAULT,mn=(S.settings.mentorName||'').trim();
@@ -2667,9 +2675,10 @@ ${pv()}
 
 ${f.txt}
 ${his?'\nHIS STORY, what he has told her (weave these facts in, read them generously, never contradict them):\n"""'+his+'"""\n':''}${mine.length?'\nHer own real stories of this kind, for her details and voice (keep it consistent with them, never copy them word for word):\n'+mine.map(x=>'- """'+x.text.slice(0,700)+'"""').join('\n')+'\n':''}${stCur&&stMode===t?'\nShe just told this one, so make the next one different:\n"""'+stCur.slice(0,600)+'"""\n':''}
-Make it up. A short story she can tell in about a minute: 6 to 12 spoken lines, specific and vivid (a name or a nickname for the other person, a place, one detail he can't stop picturing). Weave in his story and what he's into from her notes and picks, at her vibe and exactly at the How hard she chose, deeply sensual and erotic. Build it so it plays on his ego and spikes his arousal, curiosity, jealousy and sense of danger, and end by turning it back on him, so he's left wondering what she'll do to him, or what he'll do to measure up. Delivery cues in brackets like [slow] [laugh softly] [pause] where they help. Only the words she says, nothing else. The people in it are consenting adults. ${SAFE}${styleRule()}`;
+Make it up. A short story she can tell in about a minute: 6 to 12 spoken lines, specific and vivid (a name or a nickname for the other person, a place, one detail he can't stop picturing). Weave in his story and what he's into from her notes and picks, at her vibe and exactly at the How hard she chose, deeply sensual and erotic. Build it so it plays on his ego and spikes his arousal, curiosity, jealousy and sense of danger, and end by turning it back on him, so he's left wondering what she'll do to him, or what he'll do to measure up. Delivery cues in brackets like [slow] [laugh softly] [pause] where they help. Only the words she says, nothing else. The people in it are consenting adults. She tells it the way a woman tells a friend something juicy, not like narration.
+${realVoice(6)} ${SAFE}${styleRule()}`;
   try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:800});const out=String(r.text||'').trim();if(!out)throw new Error('empty');h.classList.add('hide');showStory(t==='cuck'?'Cuck story · '+((cuckWho||(partnerSaid()?'partner':'me'))==='me'?'Me':'His partner'):stName(t),out,false);hist('story',out)}
-  catch(e){h.textContent=(e?.code==='no_credit'?'That account is out of credit. Pick another model on the Script builder tab.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'.')+' My stories still work.';h.classList.remove('hide')}
+  catch(e){h.textContent=(e?.code==='no_credit'?'That account is out of credit. Pick another model at the top.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'.')+' My stories still work.';h.classList.remove('hide')}
   finally{busyF=false;$('#cpStNext').textContent='Next one'}}
 $('#cpStType').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;const t=b.dataset.st;
   if(t==='all'){stAll=!stAll;drawSt();return}
@@ -2718,7 +2727,7 @@ $('#cpContW').onclick=async()=>{if(busyD)return;const b=$('#cpContW'),h=$('#cpCH
   if(minorFlag(st.notes+' '+$('#cpNext').value+' '+$('#cpLast').value)){warn('This is only for adult callers. Nothing was made.');return}
   if(!c.prev&&!st.notes.trim()&&!st.sess.length){h.textContent='Write a script first, or paste Grok\'s last lines in the box above.';h.classList.remove('hide');return}
   if(how==='Next roleplay'&&!c.fresh.length&&!$('#cpNext').value.trim()){h.textContent='Tap the new roleplay in the picks above, or type where it should go.';h.classList.remove('hide');return}
-  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for on the Script builder tab, or add your key in Personas & settings.';h.classList.remove('hide');return}
+  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for at the top, or add your key in Personas & settings.';h.classList.remove('hide');return}
   const m=minutes().m,n=Math.ceil(m/15);busyD=true;b.textContent='She\'s writing the next part...';h.textContent=n>1?`About ${m} more minutes, in ${n} parts. Part 1 lands here first.`:'It lands right here.';h.classList.remove('hide');
   try{const t=await writeLong(m,mdl,c.dir,c.prev,(all,i,n)=>{showOut('#cpCOut','#cpCopyC',all);if(n>1)h.textContent=i<n?`Part ${i} of ${n} is in. She's writing part ${i+1}...`:`All ${n} parts are in.`});
     h.textContent=`About ${m} more minutes, written by ${modelName(mdl)}. Tap Write the next part again whenever he wants more.`;hist('script',t);ls('htl_cp_last',{text:(c.prev?c.prev+'\n\n':'')+t,sess:st.sess.slice()});$('#cpLast').value=''}
@@ -2735,6 +2744,8 @@ Write about ${L.m} more minutes, about ${words(L.m)} words${L.m>20?', in parts o
 
 ${c.prev?'In case you lost the thread, it ended like this:\n"""'+c.prev.slice(-1500)+'"""\n\n':''}About him: ${st.notes.trim()||'as before'}.${st.sess.length?' Everything he is into: '+st.sess.map(tagLong).join(', ')+'.':''}
 
+${realVoice(8)}
+
 ${SAFE}${styleRule()}`;
   showOut('#cpCOut','#cpCopyC',t);h.textContent='Paste this into the same Grok chat. It also works in a new chat.';h.classList.remove('hide');hist('prompt',t)};
 $('#cpCopyC').onclick=e=>copy($('#cpCOut').value,e.currentTarget);
@@ -2750,8 +2761,8 @@ $('#cpPilList').onclick=e=>{const b=e.target.closest('[data-pl]');if(!b)return;c
 let busyE=false;
 $('#cpPilGo').onclick=async()=>{if(busyE)return;const b=$('#cpPilGo'),h=$('#cpEHeard'),mdl=ls('htl_cp_model')||'';
   if(minorFlag(st.notes)){warn('This is only for adult callers. Nothing was made.');return}
-  if(!st.notes.trim()&&!st.sess.length){h.textContent='Type a little about him in the notes on the Script builder tab, and she\'ll make it about him. The lines below work for anyone.';h.classList.remove('hide');return}
-  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for on the Script builder tab, or add your key in Personas & settings. The lines below work for anyone.';h.classList.remove('hide');return}
+  if(!st.notes.trim()&&!st.sess.length){h.textContent='Type a little about him in the notes at the top, and she\'ll make it about him. The lines below work for anyone.';h.classList.remove('hide');return}
+  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for at the top, or add your key in Personas & settings. The lines below work for anyone.';h.classList.remove('hide');return}
   busyE=true;b.textContent='She\'s on it...';h.classList.add('hide');
   const f=facts(),mv=(S.settings.mentorVoice||'').trim()||MENTOR_DEFAULT,mn=(S.settings.mentorName||'').trim(),last=(ls('htl_cp_last')||{}).text||'';
   const ask=`You are ${mn||'her mentor'}: a seasoned pro-domme and phone actress who knows that the talk after the scene is what turns a caller into a regular. How you talk: ${mv}
@@ -2768,9 +2779,10 @@ Give her, in her voice, talking straight to him, using his name if she has it an
 3. One line to tie it back to desire if it gets too heavy.
 4. One line that leaves him wanting the next call.
 
-Plain lines she can read, with a short label before each group. Delivery cues in brackets only where they help. Nothing else before or after. ${SAFE}${styleRule()}`;
+Plain lines she can read, with a short label before each group. Delivery cues in brackets only where they help. Nothing else before or after.
+${realVoice(6)} ${SAFE}${styleRule()}`;
   try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:900});const t=String(r.text||'').trim();if(!t)throw new Error('empty');showOut('#cpEOut','#cpCopyE',t);hist('pillow',t)}
-  catch(e){h.textContent=(e?.code==='no_credit'?'That account is out of credit. Pick another model on the Script builder tab.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'.')+' The lines below work for anyone.';h.classList.remove('hide')}
+  catch(e){h.textContent=(e?.code==='no_credit'?'That account is out of credit. Pick another model at the top.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'.')+' The lines below work for anyone.';h.classList.remove('hide')}
   finally{busyE=false;b.textContent='Make more about him'}};
 $('#cpCopyE').onclick=e=>copy($('#cpEOut').value,e.currentTarget);
 // pivot: he's drifting, she needs the next lines now
@@ -2779,7 +2791,7 @@ let pvMood='',busyC=false;
 $('#cpMood').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;pvMood=pvMood===b.dataset.m?'':b.dataset.m;chips()};
 
 /* ---- Hello tab. Every line is written by her mentor model or by her. Nothing hand-written ships here. ---- */
-const HI_TONES={warm:'warm and sultry: slow, low, inviting, but she owns the call from the first breath',bratty:'bratty: spoiled, teasing, impatient, makes him work for her attention',cold:'cold queen: icy, superior, unimpressed, few words, he has to earn every one',strict:'strict femdom: firm, commanding, rules and protocol from the first line',play:'playful tease: giggly, mischievous, flirty and a little cruel, making a game of him'};
+const HI_TONES={warm:'warm: easy, friendly, a little flirty, still plainly the one in charge',bratty:'bratty: spoiled, a bit impatient, teasing, makes him work for her attention',cold:'cold: dry, unimpressed, few words',strict:'strict: direct and firm, tells him what to do in plain words',play:'playful: laughs at him, teases, flirty and a little mean'};
 const HI_LAB=['Say hello','Get his name','Take the lead','Hook him','If he goes quiet'];
 const hiVibe=()=>HI_TONES[st.gv]?st.gv:'warm';
 const toneName=()=>($('#cpHiVibe [aria-pressed=true]')||{}).textContent||'Warm';
@@ -2797,24 +2809,26 @@ function fromKept(kind){const all=hiKept().filter(x=>x.kind===kind),same=all.fil
 function keep(item,btn){if(!item)return;const k=hiKept();if(!k.some(y=>y.text===item.text&&y.kind===item.kind)){k.unshift({kind:item.kind,tone:item.tone,text:item.text,beats:item.beats,model:item.model,own:item.own,d:Date.now()});ls('htl_cp_hibank',k.slice(0,200))}btn.textContent='Kept';drawHi()}
 const mName=mdl=>mdl?modelName(mdl):((HTL.aiCfg()||{}).model||'your app model');
 function mentorReady(){const mdl=ls('htl_cp_model')||'';return HTL.aiReady(mdl||undefined)?mdl||'':null}
-function mentorIntro(){const mv=(S.settings.mentorVoice||'').trim()||MENTOR_DEFAULT,mn=(S.settings.mentorName||'').trim();return `You are ${mn||'her mentor'}: a seasoned pro-domme and phone-sex actress with years on findom and femdom phone lines. How you talk: ${mv}`}
+function mentorIntro(){const mv=(S.settings.mentorVoice||'').trim()||MENTOR_DEFAULT,mn=(S.settings.mentorName||'').trim();return `You are ${mn||'her mentor'}: a seasoned pro-domme and phone-sex actress with years on findom and femdom phone lines. How you talk to her: ${mv}\nThat's how you talk to her. The lines you write for her are what she says out loud to a caller on the phone.`}
 async function rollHi(){if(hiBusy)return;if(minorFlag(st.notes)){warn('This is only for adult callers. Nothing was made.');return}
- const mdl=mentorReady();if(mdl===null){fromKept('hello');hiMsg('Your mentor needs a model with a key, picked on the Script builder tab. Your kept ones still work.');return}
+ const mdl=mentorReady();if(mdl===null){fromKept('hello');hiMsg('Your mentor needs a model with a key, picked at the top. Your kept ones still work.');return}
  hiBusy=true;hiMsg('Your mentor is writing it...');$('#cpHiAgain').textContent='...';const v=hiVibe(),p=persona()||{},prev=hiItem&&!hiItem.kept?hiCur:'';
  const ask=`${mentorIntro()}
 
-She just picked up a call. Callers decide in the first two minutes whether to stay or hang up, so write her opening yourself, in her voice, straight to him. It has to sound like the first language of the phone-domme industry, the way ${p.name||'she'} really talks on her line, never like a generic AI or customer-service hello, and she is in charge from the first word.
+She just picked up a call. Callers decide in the first couple of minutes whether to stay, so write what she actually says, straight to him, in her own voice. Most hang up because the opening sounds scripted or fake, so it has to sound like a real person picking up the phone.
 
 Tone: ${HI_TONES[v]}.
-${pv()}
+${pv()} (her persona is her attitude, not a speech to perform.)
 ${st.notes.trim()?'What she knows about him so far:\n"""'+st.notes.trim()+'"""\n':''}${st.sess.length?'He is into: '+kinksOf().join(', ')+'. Lean the hook toward these.\n':'She knows nothing about him yet, so keep the hook open.\n'}${prev?'She just rolled this one, so make the next one different:\n"""'+prev.slice(0,500)+'"""\n':''}
+${realVoice()}
+
 Write exactly five short parts, each one or two spoken sentences, each on its own line starting with its label:
-Say hello: the opening line that hooks him instantly.
-Get his name: get his name so it already sounds like she owns him.
-Take the lead: a light tease that sets her in charge and makes the call feel a little dangerous.
-Hook him: an order, or a question framed for her amusement, that makes him confess what he's into, so he stays on the line.
-If he goes quiet: one line to pull a shy caller out.
-Deeply sensual, engaging, fun and flirty, a little dangerous. Only the labels and her words, nothing else. ${SAFE}${styleRule()}`;
+Say hello: how she actually answers the phone. A few casual words.
+Get his name: she asks his name the way anyone would, with a little attitude.
+Take the lead: she takes charge in plain words.
+Hook him: an order, or a question asked for her own amusement, that gets him talking about what he's into.
+If he goes quiet: a plain line to get a shy caller talking.
+Only the labels and her words, nothing else.${HUMAN} ${SAFE}`;
  try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:500});const txt=String(r.text||'').trim();if(!txt)throw new Error('empty');
   const beats=[];txt.split(/\n+/).forEach(l=>{const c=l.replace(/^[\s*#\d.-]+/,'').replace(/\*/g,'').trim();if(!c)return;const L=HI_LAB.find(x=>c.toLowerCase().startsWith(x.toLowerCase()));if(L)beats.push([L,c.slice(L.length).replace(/^\s*[:\-]\s*/,'').replace(/^["“]|["”]$/g,'').trim()]);else if(beats.length)beats[beats.length-1][1]+=' '+c});
   const item={kind:'hello',tone:v,beats:beats.length?beats:[['Your opening',txt]],model:mName(mdl)};item.text=item.beats.map(x=>x[1]).join('\n\n');
@@ -2822,16 +2836,18 @@ Deeply sensual, engaging, fun and flirty, a little dangerous. Only the labels an
  catch(e){hiMsg('Your mentor didn\'t come through. Try again, or use your kept ones.')}finally{hiBusy=false;$('#cpHiAgain').textContent='Roll again'}}
 async function askRoll(){const v=hiVibe(),q=askQ.find(x=>x.tone===v);if(q){askQ.splice(askQ.indexOf(q),1);askMsg('');askShow(q,`Your mentor · ${q.model} · ${toneName()}`);return}
  if(askBusy)return;if(minorFlag(st.notes)){warn('This is only for adult callers. Nothing was made.');return}
- const mdl=mentorReady();if(mdl===null){fromKept('ask');askMsg('Your mentor needs a model with a key, picked on the Script builder tab. Your kept ones still work.');return}
+ const mdl=mentorReady();if(mdl===null){fromKept('ask');askMsg('Your mentor needs a model with a key, picked at the top. Your kept ones still work.');return}
  askBusy=true;askMsg('Your mentor is writing some...');$('#cpAskAgain').textContent='...';const p=persona()||{};
  const ask=`${mentorIntro()}
 
-She's on a call and has just said hello. Now she wants to find out what he's into, in femdom voice, without sounding like a survey, a therapist or an AI. Write 6 different things she can say, in your own words, each one or two spoken sentences, that make him confess his kinks, each one landing as an order or framed for her amusement, never catering to him. They should sound like a real woman on a phone-domme line, the first language of the industry and of ${p.name||'her'}: human, sensual and a little dangerous.
+She's on a call and has just said hello. Now she wants to find out what he's into. Write 6 different things she could say, each one or two spoken sentences, that get him confessing his kinks, each one landing as an order or asked for her own amusement, never catering to him. Plain, casual, the way a real woman talks on the phone, not a survey, a therapist or an AI.
 
 Tone: ${HI_TONES[v]}.
-${pv()}
+${pv()} (her persona is her attitude, not a speech to perform.)
 ${st.notes.trim()?'What she knows about him so far:\n"""'+st.notes.trim()+'"""\n':''}${st.sess.length?'She suspects he is into: '+kinksOf().join(', ')+'. Some lines can tease toward these so he confesses it himself.\n':''}${askCur&&askItem&&!askItem.kept?'She just used this one, so make them different:\n"""'+askCur+'"""\n':''}
-One per line, no numbers, no labels, no quotes, nothing else. ${SAFE}${styleRule()}`;
+${realVoice()}
+
+One per line, no numbers, no labels, no quotes, nothing else.${HUMAN} ${SAFE}`;
  try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:500});const L=String(r.text||'').split(/\n+/).map(x=>x.replace(/^[\s*#\d.)-]+/,'').replace(/^["“]|["”]$/g,'').trim()).filter(x=>x.length>8);if(!L.length)throw new Error('empty');
   const m=mName(mdl),items=L.map(t=>({kind:'ask',tone:v,text:t,model:m}));askQ=askQ.filter(x=>x.tone!==v).concat(items.slice(1));askMsg('');askShow(items[0],`Your mentor · ${m} · ${toneName()}`);hist('greeting',items[0].text)}
  catch(e){askMsg('Your mentor didn\'t come through. Try again, or use your kept ones.')}finally{askBusy=false;$('#cpAskAgain').textContent='Roll again'}}
@@ -2845,7 +2861,7 @@ $('#cpTabs').onclick=e=>{const b=e.target.closest('[data-tab-go]');if(b)tab(b.da
 $('#cpPivGo').onclick=async()=>{if(busyC)return;const b=$('#cpPivGo'),h=$('#cpPHeard'),said=$('#cpSaid').value.trim(),mdl=ls('htl_cp_model')||'';
   if(!pvMood&&!said){h.textContent='Tap what\'s happening, or type what he just said.';h.classList.remove('hide');return}
   if(minorFlag(st.notes+' '+said)){warn('This is only for adult callers. Nothing was made.');return}
-  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for on the Script builder tab, or add your key in Personas & settings.';h.classList.remove('hide');return}
+  if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for at the top, or add your key in Personas & settings.';h.classList.remove('hide');return}
   busyC=true;b.textContent='She\'s on it...';h.classList.add('hide');
   const f=facts(),mv=(S.settings.mentorVoice||'').trim()||MENTOR_DEFAULT,mn=(S.settings.mentorName||'').trim(),m=(CP_PIV.find(x=>x[0]===pvMood)||['',''])[1];
   const ask=`You are ${mn||'her mentor'}: a seasoned pro-domme and phone actress who has run every kind of femdom session. How you talk: ${mv}
@@ -2856,9 +2872,10 @@ ${pv()}
 
 ${f.txt}
 
-Give her the next 3 to 6 lines to say out loud, as her, straight to him, that pivot the call and pull him back in: a sharp turn, a new tease or demand that fits what he's into, and something that keeps him on the line. Use his name if she has it. Delivery cues in brackets like [slow] [whisper] [pause]. Only the lines she says, nothing else. ${SAFE}${styleRule()}`;
+Give her the next 3 to 6 lines to say out loud, as her, straight to him, that pivot the call and pull him back in: a sharp turn, a new tease or demand that fits what he's into, and something that keeps him on the line. Use his name if she has it. Delivery cues in brackets like [slow] [whisper] [pause]. Only the lines she says, nothing else.
+${realVoice(6)} ${SAFE}${styleRule()}`;
   try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:700});const t=String(r.text||'').trim();if(!t)throw new Error('empty');showOut('#cpPOut','#cpCopyP',t);hist('pivot',t)}
-  catch(e){h.textContent=e?.code==='no_credit'?'That account is out of credit. Pick another model on the Script builder tab.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'. Try again.';h.classList.remove('hide')}
+  catch(e){h.textContent=e?.code==='no_credit'?'That account is out of credit. Pick another model at the top.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'. Try again.';h.classList.remove('hide')}
   finally{busyC=false;b.textContent='Give me more lines'}};
 $('#cpCopyP').onclick=e=>copy($('#cpPOut').value,e.currentTarget);
 $('#cpClear').onclick=()=>{curC='';ls('htl_cp_cur','');$('#cpCName').value='';$('#cpCAge').value='';drawClients();st={notes:'',sess:[],len:0,vibe:[],int:'',his:''};sv();notes.value='';$('#cpStHis').value='';cuckWho='';pvMood='';$('#cpSaid').value='';$('#cpFind').value='';chips();ls('htl_cp_last',null);$('#cpNext').value='';$('#cpLast').value='';['#cpOut','#cpCopy','#cpHeard','#cpScript','#cpCopyS','#cpWHeard','#cpPOut','#cpCopyP','#cpPHeard','#cpCOut','#cpCopyC','#cpCHeard','#cpEOut','#cpCopyE','#cpEHeard','#cpStView','#cpStBtns','#cpStMore','#cpFHeard'].forEach(s=>$(s).classList.add('hide'));$('#cpMake').textContent='Make the prompt';$('#cpWrite').textContent='Write the script';warn('');notes.focus()};
