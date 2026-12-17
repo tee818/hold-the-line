@@ -154,6 +154,8 @@ body.cpon{overflow:hidden}
 .cptabs .t-sto[aria-pressed=true]{background:#ff7a8a;border-color:#ff7a8a;color:#1f0710}.cptabs .t-cont[aria-pressed=true]{background:#7fe3ff;border-color:#7fe3ff;color:#071d24}.cptabs .t-piv[aria-pressed=true]{background:#c9a0ff;border-color:#c9a0ff;color:#1d0a2a}.cptabs .t-pil[aria-pressed=true]{background:#ffc58a;border-color:#ffc58a;color:#2a1608}
 .cptimer{top:70px}
 .cp[data-tab=build] [data-tab]:not([data-tab=build]),.cp[data-tab=sto] [data-tab]:not([data-tab=sto]),.cp[data-tab=cont] [data-tab]:not([data-tab=cont]),.cp[data-tab=piv] [data-tab]:not([data-tab=piv]),.cp[data-tab=pil] [data-tab]:not([data-tab=pil]){display:none!important}
+.stsw{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:14px;overflow:hidden;border:2px solid #ff7a8a}
+.stsw button{min-height:52px;border:0;background:transparent;color:#fff;font-weight:800;font-size:17px}.stsw button[aria-pressed=true]{background:#ff7a8a;color:#1f0710}
 .stgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stgrid button{min-height:68px;border-radius:16px;border:2px solid rgba(255,122,138,.55);background:rgba(255,122,138,.1);color:#fff;font-size:18px;font-weight:800;line-height:1.15;padding:6px 10px}
 .stgrid button[aria-pressed=true]{background:#ff7a8a;border-color:#ff7a8a;color:#1f0710}
@@ -254,7 +256,9 @@ body.cpon{overflow:hidden}
     </section>
 
     <section data-tab="sto" class="cpcard cpF" id="cpSto" aria-label="Stories">
+      <div><label class="cpsub" for="cpStHis" style="display:block;margin:0 0 4px">His story: what he's told you</label><textarea id="cpStHis" style="min-height:64px" autocomplete="off" placeholder="e.g. provides for her, she's never in the mood, always out late"></textarea></div>
       <div class="stgrid" id="cpStType"></div>
+      <div class="stsw hide" id="cpStSw" role="group" aria-label="Who cucks him"><button type="button" data-sw="me">Me</button><button type="button" data-sw="partner">His partner</button></div>
       <details class="stsaid"><summary>He just said something</summary><input id="cpStSaid" autocomplete="off" placeholder="e.g. he sent $20 and asked if that's okay"></details>
       <div class="stview hide" id="cpStView"><small id="cpStLbl"></small><div class="sttext" id="cpStText"></div></div>
       <p class="cpheard hide" id="cpFHeard"></p>
@@ -262,7 +266,7 @@ body.cpon{overflow:hidden}
       <div class="cprow hide" id="cpStMore"><button type="button" class="ghost" id="cpStKeep">Save to My stories</button><button type="button" class="ghost hide" id="cpStDel">Delete this one</button></div>
       <details class="stwrite"><summary>Write one of my real stories</summary>
         <textarea id="cpMyText" style="min-height:110px;margin-top:6px" autocomplete="off" placeholder="In your own words."></textarea>
-        <div class="cprow" style="margin-top:6px"><select id="cpMyType" aria-label="Story type"></select><button type="button" class="btn" id="cpMySave">Save story</button></div>
+        <div class="cprow" style="margin-top:6px"><select id="cpMyType" aria-label="Which kink it fits"></select><button type="button" class="btn" id="cpMySave">Save story</button></div>
       </details>
     </section>
 
@@ -2598,33 +2602,43 @@ $('#cpWrite').onclick=async()=>{if(busyB||!ready())return;const b=$('#cpWrite'),
   finally{busyB=false;b.textContent='Write it again'}};
 $('#cpCopyS').onclick=e=>copy($('#cpScript').value,e.currentTarget);
 // stories: made up in her voice, or her own saved ones. One tap tells one; the types that fit his picks come first
-const CP_ST=[['spender','Rival sub','another sub who gives her more without being asked, so his ego and his competitive streak kick in'],['lovers','Her lovers','her dates and her lovers, the men she lets have her, told so he feels smaller and hungrier'],['sub','Another sub\'s dare','what she made another sub do, like a humiliating task or a big toy, so he wonders what she will do to him'],['sissy','Another sissy','another sissy she trained, what she made her wear and do'],['dating','Dating life','her dating life: a recent date, who she let close, what she liked, teased at him'],['wife','His wife','his wife or partner and what she might really be getting up to, built from the details he gave in the notes (like the gym every day, the personal trainer), teased into suspicion and jealousy; playful fantasy, never stated as fact'],['take','Taking you from her','homewrecking: how she is pulling him away from his partner, making him want her more and choose her'],['secret','She\'ll never know','homewrecking: what they do behind his partner\'s back, the secret he carries home to her']];
-const ST_TAG={'Story: his wife':'wife','Story: taking him from her':'take','Story: she\'ll never know':'secret','Story: her lovers':'lovers','Story: another sub\'s task':'sub','Story: a bigger spender':'spender','Story: her dating life':'dating','Story: another sissy':'sissy'};
-let stMode='',stAll=false,stIdx=0,stCur='',busyF=false;
+const CP_ST=[['spender','Rival sub','another sub who gives her more without being asked, so his ego and his competitive streak kick in'],['cuck','Cuck story',''],['sub','Another sub\'s dare','what she made another sub do, like a humiliating task or a big toy, so he wonders what she will do to him'],['bimbo','The one who swore he was a man','another so-called male who once swore he was all man, until she turned him into a giggly bimbo and he found out he was really a pretty princess: how it started, what she made him wear and say, how he begs for it now'],['sissy','Another sissy','another sissy she trained, what she made her wear and do'],['bi','Forced bi','another sub she pushed past "I\'m not into guys": how she talked him into it, what she made him do for another man while she watched, and how much he ended up wanting it'],['locked','The one she keeps locked','another sub she owns and controls: locked up, denied, kneeling on her rules, begging for her permission, and how good he is now'],['goon','Another gooner','another gooner she melted: hours on the edge, his brain gone soft, the mantras she made him say, what is left of him now'],['trance','One she put under','another man she took so deep in trance he forgot his own name: what she planted, how he drops for her now with one word'],['worship','Another worshipper','another one who begged to worship her, her feet, her body or what she wears: how he knelt, how long she let him, how grateful he was'],['dating','Dating life','her dating life: a recent date, who she let close, what she liked, teased at him'],['take','Taking you from her','homewrecking: how she is pulling him away from his partner, making him want her more and choose her'],['secret','She\'ll never know','homewrecking: what they do behind his partner\'s back, the secret he carries home to her']];
+const ST_CUCK={me:'her own lovers and the men she lets have her, told so he feels smaller and hungrier, and that he can only listen',partner:'his wife or girlfriend: plant the idea that she is probably cheating on him or just isn\'t that into him (he provides, she\'s never in the mood with him, yet she seems very satisfied somewhere else), built on whatever he told her about her, and when he told her nothing, strong general suspicion; teasing fantasy, never stated as fact'};
+const ST_TAG={'Story: the one who swore he was a man':'bimbo','Story: forced bi':'bi','Story: his wife':'cuck','Story: taking him from her':'take','Story: she\'ll never know':'secret','Story: her lovers':'cuck','Story: another sub\'s task':'sub','Story: a bigger spender':'spender','Story: her dating life':'dating','Story: another sissy':'sissy'};
+let stMode='',stAll=false,stIdx=0,stCur='',busyF=false,cuckWho='';
+const partnerSaid=()=>/\b(wife|wifey|girlfriend|gf|partner|fianc\w*|missus|spouse|she|her)\b/i.test((st.his||'')+' '+st.notes);
+function stKind(t){if(t==='cuck')return ST_CUCK[cuckWho||(partnerSaid()?'partner':'me')];return (CP_ST.find(x=>x[0]===t)||['','',''])[2]}
 function relTypes(){const p=st.sess,has=l=>l.some(x=>p.includes(x)),g=n=>(CP_TAGS.find(x=>x[0]===n)||['',[]])[1],r=[];
   p.map(x=>ST_TAG[x]).filter(Boolean).forEach(t=>r.push(t));
   const cuck=has(['Cuckold','Hotwife','Bull fantasy','BBC fantasy','Cuck humiliation','Watching her with others']),wifeN=/\b(wife|wifey|girlfriend|gf|partner|fianc\w*|missus|spouse)\b/i.test(st.notes)||has(['Married & secret']),hw=has(['Homewrecker','Homewrecking','Cheating secret','Wife\'s best friend']);
-  if(cuck&&wifeN)r.push('wife');if(hw||(cuck&&wifeN))r.push('take','secret');
-  if(cuck||has(['Teasing with other men','Jealousy play','Comparison to real men']))r.push('lovers');
+  if(cuck||has(['Teasing with other men','Jealousy play','Comparison to real men']))r.push('cuck');if(hw||(cuck&&wifeN))r.push('take','secret');
   if(has(g('Money'))||has(['Findom hypnosis']))r.push('spender');
-  if(has(g('Sissy & gender'))||has(['Sissy hypnosis','Bimbofication hypnosis']))r.push('sissy');
-  if(has(g('Humiliation'))||has(g('Control'))||has(g('Gooning'))||has(['Wants to be ruined','Wants it cruel']))r.push('sub');
+  if(has(['Bimbofication','Bimbofication hypnosis','Forced feminization fantasy','Girl name for him','Sissification','Feminization']))r.push('bimbo');
+  if(has(g('Sissy & gender'))||has(['Sissy hypnosis']))r.push('sissy');
+  if(has(['Bi-curious encouragement','Forced bi fantasy']))r.push('bi');
+  if(has(g('Hypnosis & trance'))||has(['Hypnosis']))r.push('trance');
+  if(has(g('Gooning'))||has(['Gooning']))r.push('goon');
+  if(has(g('Control')))r.push('locked');
+  if(has(g('Body worship'))||has(g('Clothes & fetish wear'))||has(g('Other fetishes')))r.push('worship');
+  if(has(g('Humiliation'))||has(['Wants to be ruined','Wants it cruel']))r.push('sub');
+  if(has(g('Sensual & erotic'))||(has(g('Roleplay fantasy'))&&!hw))r.push('dating');
   return [...new Set(r)]}
 const myStories=()=>ls('htl_cp_stories')||[];
 const stName=t=>(CP_ST.find(x=>x[0]===t)||['','Other'])[1];
 function storyHook(){const types=[...new Set(st.sess.map(x=>ST_TAG[x]).filter(Boolean))];if(!types.length)return '';
   const mine=myStories().filter(x=>types.includes(x.type)).slice(0,2);
-  return `STORIES: tell ${types.length>1?'these stories':'this story'} at the right moments, in her voice, short, sensual and specific, to work on his ego and spike his arousal, curiosity, jealousy and sense of danger: ${types.map(t=>(CP_ST.find(x=>x[0]===t)||['','',''])[2]).join('; ')}. They're made-up roleplay stories about consenting adults.${mine.length?` Her own real stories, to use or echo:\n${mine.map(x=>'- """'+x.text.slice(0,700)+'"""').join('\n')}`:''}\n`}
-function drawSt(){const rel=relTypes(),order=rel.concat(CP_ST.map(x=>x[0]).filter(t=>!rel.includes(t))),show=rel.length&&!stAll?rel:order,mine=myStories().length;
-  $('#cpStType').innerHTML=show.map(t=>`<button type="button" data-st="${t}" aria-pressed="${stMode===t}">${esc(stName(t))}</button>`).join('')+(rel.length&&rel.length<order.length?`<button type="button" data-st="all" class="mine" style="min-height:48px;font-size:16px">${stAll?'Only the ones that fit him':'All stories'}</button>`:'')+`<button type="button" data-st="mine" class="mine" aria-pressed="${stMode==='mine'}">My stories${mine?' ('+mine+')':''}</button>`;
+  return `STORIES: tell ${types.length>1?'these stories':'this story'} at the right moments, in her voice, short, sensual and specific, to work on his ego and spike his arousal, curiosity, jealousy and sense of danger: ${[...new Set(st.sess.filter(x=>ST_TAG[x]).map(x=>x==='Story: his wife'?ST_CUCK.partner:x==='Story: her lovers'?ST_CUCK.me:stKind(ST_TAG[x])))].join('; ')}. They're made-up roleplay stories about consenting adults.${mine.length?` Her own real stories, to use or echo:\n${mine.map(x=>'- """'+x.text.slice(0,700)+'"""').join('\n')}`:''}\n`}
+function drawSt(){const rel=relTypes(),order=rel.concat(CP_ST.map(x=>x[0]).filter(t=>!rel.includes(t))),show=rel.length&&!stAll?rel:order,mine=myStories().length,fitN=myStories().filter(x=>rel.includes(x.type)).length;
+  $('#cpStType').innerHTML=show.map(t=>`<button type="button" data-st="${t}" aria-pressed="${stMode===t}">${esc(stName(t))}</button>`).join('')+(rel.length&&rel.length<order.length?`<button type="button" data-st="all" class="mine" style="min-height:48px;font-size:16px">${stAll?'Only the ones that fit him':'All stories'}</button>`:'')+`<button type="button" data-st="mine" class="mine" aria-pressed="${stMode==='mine'}">My stories${fitN?' ('+fitN+' fit him)':mine?' ('+mine+')':''}</button>`;
   $('#cpMyType').innerHTML=CP_ST.concat([['other','Other','']]).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}
 function showStory(label,text,own){$('#cpStLbl').textContent=label;$('#cpStText').textContent=text;stCur=text;$('#cpStView').classList.remove('hide');$('#cpStBtns').classList.remove('hide');$('#cpStMore').classList.remove('hide');$('#cpStKeep').classList.toggle('hide',!!own);$('#cpStDel').classList.toggle('hide',!own);$('#cpStDel').textContent='Delete this one';$('#cpStDel').dataset.arm=''}
-function showMine(){const all=myStories(),h=$('#cpFHeard');if(!all.length){$('#cpStView').classList.add('hide');$('#cpStBtns').classList.add('hide');$('#cpStMore').classList.add('hide');h.textContent='No saved stories yet. Write one below, or save one she tells.';h.classList.remove('hide');return}
-  h.classList.add('hide');stIdx=(stIdx+all.length)%all.length;const x=all[stIdx];showStory(`My story ${stIdx+1} of ${all.length} · ${stName(x.type)}`,x.text,true)}
+function mineSorted(){const rel=relTypes(),all=myStories();return all.filter(x=>rel.includes(x.type)).concat(all.filter(x=>!rel.includes(x.type)))}
+function showMine(){const all=mineSorted(),h=$('#cpFHeard');if(!all.length){$('#cpStView').classList.add('hide');$('#cpStBtns').classList.add('hide');$('#cpStMore').classList.add('hide');h.textContent='No saved stories yet. Write one below, or save one she tells.';h.classList.remove('hide');return}
+  h.classList.add('hide');stIdx=(stIdx+all.length)%all.length;const x=all[stIdx],fit=relTypes().includes(x.type);showStory(`My story ${stIdx+1} of ${all.length} · ${stName(x.type)}${fit?' · fits him':''}`,x.text,true)}
 async function tellStory(t){const h=$('#cpFHeard'),said=$('#cpStSaid').value.trim(),mdl=ls('htl_cp_model')||'';if(busyF)return;
   if(minorFlag(st.notes+' '+said)){warn('This is only for adult callers. Nothing was made.');return}
   if(!HTL.aiReady(mdl||undefined)){h.textContent='Pick a model you have a key for on the Build tab. My stories still work.';h.classList.remove('hide');return}
-  const kind=(CP_ST.find(x=>x[0]===t)||['','',''])[2],mine=myStories().filter(x=>x.type===t).slice(0,2);
+  const kind=stKind(t),mine=myStories().filter(x=>x.type===t).slice(0,2),his=($('#cpStHis').value||'').trim();
   busyF=true;h.textContent='She\'s thinking of one...';h.classList.remove('hide');$('#cpStNext').textContent='...';
   const f=facts(),mv=(S.settings.mentorVoice||'').trim()||MENTOR_DEFAULT,mn=(S.settings.mentorName||'').trim();
   const ask=`You are ${mn||'her mentor'}: a seasoned pro-domme and phone actress who knows that a well-told story about someone else gets under a caller's skin faster than anything said to him directly. How you talk: ${mv}
@@ -2634,20 +2648,23 @@ She's LIVE on a call and wants a story to tell him right now, as her, straight t
 ${pv()}
 
 ${f.txt}
-${mine.length?'\nHer own real stories of this kind, for her details and voice (keep it consistent with them, never copy them word for word):\n'+mine.map(x=>'- """'+x.text.slice(0,700)+'"""').join('\n')+'\n':''}${stCur&&stMode===t?'\nShe just told this one, so make the next one different:\n"""'+stCur.slice(0,600)+'"""\n':''}
-Make it up. A short story she can tell in about a minute: 6 to 12 spoken lines, specific and vivid (a name or a nickname for the other person, a place, one detail he can't stop picturing). Weave in what he's into from her notes and picks, at her vibe and exactly at the How hard she chose, deeply sensual and erotic. Build it so it plays on his ego and spikes his arousal, curiosity, jealousy and sense of danger, and end by turning it back on him, so he's left wondering what she'll do to him, or what he'll do to measure up. Delivery cues in brackets like [slow] [laugh softly] [pause] where they help. Only the words she says, nothing else. The people in it are consenting adults. ${SAFE}`;
-  try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:800});const out=String(r.text||'').trim();if(!out)throw new Error('empty');h.classList.add('hide');showStory(stName(t),out,false);hist('story',out)}
+${his?'\nHIS STORY, what he has told her (weave these facts in, read them generously, never contradict them):\n"""'+his+'"""\n':''}${mine.length?'\nHer own real stories of this kind, for her details and voice (keep it consistent with them, never copy them word for word):\n'+mine.map(x=>'- """'+x.text.slice(0,700)+'"""').join('\n')+'\n':''}${stCur&&stMode===t?'\nShe just told this one, so make the next one different:\n"""'+stCur.slice(0,600)+'"""\n':''}
+Make it up. A short story she can tell in about a minute: 6 to 12 spoken lines, specific and vivid (a name or a nickname for the other person, a place, one detail he can't stop picturing). Weave in his story and what he's into from her notes and picks, at her vibe and exactly at the How hard she chose, deeply sensual and erotic. Build it so it plays on his ego and spikes his arousal, curiosity, jealousy and sense of danger, and end by turning it back on him, so he's left wondering what she'll do to him, or what he'll do to measure up. Delivery cues in brackets like [slow] [laugh softly] [pause] where they help. Only the words she says, nothing else. The people in it are consenting adults. ${SAFE}`;
+  try{const r=await SAM(ask,{cache:false,model:mdl||undefined,maxTokens:800});const out=String(r.text||'').trim();if(!out)throw new Error('empty');h.classList.add('hide');showStory(t==='cuck'?'Cuck story · '+((cuckWho||(partnerSaid()?'partner':'me'))==='me'?'Me':'His partner'):stName(t),out,false);hist('story',out)}
   catch(e){h.textContent=(e?.code==='no_credit'?'That account is out of credit. Pick another model on the Build tab.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'.')+' My stories still work.';h.classList.remove('hide')}
   finally{busyF=false;$('#cpStNext').textContent='Next one'}}
 $('#cpStType').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;const t=b.dataset.st;
   if(t==='all'){stAll=!stAll;drawSt();return}
-  stMode=t;drawSt();if(t==='mine'){stIdx=0;showMine()}else tellStory(t)};
+  stMode=t;drawSt();drawSw();if(t==='mine'){stIdx=0;showMine()}else tellStory(t)};
+function drawSw(){const on=stMode==='cuck',w=cuckWho||(partnerSaid()?'partner':'me');$('#cpStSw').classList.toggle('hide',!on);document.querySelectorAll('#cpStSw [data-sw]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sw===w))}
+$('#cpStSw').onclick=e=>{const b=e.target.closest('[data-sw]');if(!b)return;cuckWho=b.dataset.sw;drawSw();tellStory('cuck')};
+$('#cpStHis').addEventListener('input',e=>{st.his=e.target.value;st.hisAuto=false;sv();drawSw()});
 $('#cpStNext').onclick=()=>{if(stMode==='mine'){stIdx++;showMine()}else if(stMode)tellStory(stMode)};
 $('#cpCopyF').onclick=e=>{if(stCur)copy(stCur,e.currentTarget)};
 function saveStory(text,type){const all=myStories();all.unshift({id:Date.now(),type,text:text.trim(),d:Date.now()});ls('htl_cp_stories',all.slice(0,200));drawSt()}
 $('#cpMySave').onclick=()=>{const t=$('#cpMyText').value.trim();if(!t){$('#cpMyText').focus();return}if(minorFlag(t)){warn('This is only for adult stories. Nothing was saved.');return}saveStory(t,$('#cpMyType').value);$('#cpMyText').value='';const b=$('#cpMySave');b.textContent='Saved';setTimeout(()=>b.textContent='Save story',1400)};
 $('#cpStKeep').onclick=()=>{if(!stCur)return;saveStory(stCur,stMode&&stMode!=='mine'?stMode:'other');const b=$('#cpStKeep');b.textContent='Saved';setTimeout(()=>b.textContent='Save to My stories',1400)};
-$('#cpStDel').onclick=()=>{const b=$('#cpStDel');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete';return}const all=myStories();all.splice(stIdx,1);ls('htl_cp_stories',all);drawSt();showMine()};
+$('#cpStDel').onclick=()=>{const b=$('#cpStDel');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete';return}const x=mineSorted()[stIdx];ls('htl_cp_stories',myStories().filter(y=>y!==x&&!(x&&y.id===x.id&&y.text===x.text)));drawSt();showMine()};
 // client cards: kept on this phone only
 let clients=ls('htl_cp_clients')||[],curC=ls('htl_cp_cur')||'',delArm=false;
 const fmtD=d=>new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric'});
@@ -2659,7 +2676,7 @@ function drawClients(){clients=ls('htl_cp_clients')||[];if(curC&&!clients.some(c
 function logClient(kind,text){if(!curC)return;const all=ls('htl_cp_clients')||[],c=all.find(x=>x.id===curC);if(!c)return;c.sessions=[{d:Date.now(),kind,text:String(text).slice(0,600)}].concat(c.sessions||[]).slice(0,30);c.updated=Date.now();ls('htl_cp_clients',all);drawClients()}
 $('#cpClients').onclick=e=>{const b=e.target.closest('[data-cl]');if(!b)return;const c=(ls('htl_cp_clients')||[]).find(x=>x.id===b.dataset.cl);if(!c)return;
   if(curC===c.id){curC='';ls('htl_cp_cur','');$('#cpCName').value='';$('#cpCAge').value='';drawClients();return}
-  curC=c.id;ls('htl_cp_cur',c.id);st={notes:c.notes||'',sess:(c.sess||[]).slice(),len:c.len||0,vibe:(c.vibe||[]).slice(),int:c.int||''};sv();notes.value=st.notes;$('#cpCName').value=c.name;$('#cpCAge').value=c.age||'';ls('htl_cp_last',c.last?{text:c.last,sess:st.sess.slice()}:null);chips();drawClients();warn('')};
+  curC=c.id;ls('htl_cp_cur',c.id);st={notes:c.notes||'',sess:(c.sess||[]).slice(),len:c.len||0,vibe:(c.vibe||[]).slice(),int:c.int||'',his:c.his||'',hisAuto:!c.his};$('#cpStHis').value=st.his;sv();notes.value=st.notes;$('#cpCName').value=c.name;$('#cpCAge').value=c.age||'';ls('htl_cp_last',c.last?{text:c.last,sess:st.sess.slice()}:null);chips();drawClients();warn('')};
 $('#cpCSave').onclick=()=>{let name=$('#cpCName').value.trim();const ageS=$('#cpCAge').value.trim(),age=ageS?parseInt(ageS,10):'';
   if(!name){const w=(st.notes.trim().match(/^[A-Za-z][\w'-]*/)||[''])[0];if(w){name=w[0].toUpperCase()+w.slice(1);$('#cpCName').value=name}}
   if(!name){$('#cpCName').focus();warn('Type his name first.');return}
@@ -2667,7 +2684,7 @@ $('#cpCSave').onclick=()=>{let name=$('#cpCName').value.trim();const ageS=$('#cp
   if(minorFlag(st.notes)){warn('This is only for adult callers. Nothing was saved.');return}
   const all=ls('htl_cp_clients')||[];let c=all.find(x=>x.id===curC)||all.find(x=>x.name.toLowerCase()===name.toLowerCase());
   if(!c){c={id:'c'+Date.now().toString(36),sessions:[]};all.push(c)}
-  Object.assign(c,{name,age,notes:st.notes,sess:st.sess.slice(),vibe:st.vibe.slice(),int:st.int,len:st.len,last:(ls('htl_cp_last')||{}).text||c.last||'',updated:Date.now()});
+  Object.assign(c,{name,age,his:st.hisAuto?'':(st.his||''),notes:st.notes,sess:st.sess.slice(),vibe:st.vibe.slice(),int:st.int,len:st.len,last:(ls('htl_cp_last')||{}).text||c.last||'',updated:Date.now()});
   ls('htl_cp_clients',all);curC=c.id;ls('htl_cp_cur',c.id);warn('');drawClients();const b=$('#cpCSave');b.textContent='Saved';setTimeout(()=>b.textContent='Save card',1400)};
 $('#cpCDel').onclick=()=>{if(!curC)return;if(!delArm){delArm=true;$('#cpCDel').textContent='Tap again to delete';return}
   ls('htl_cp_clients',(ls('htl_cp_clients')||[]).filter(x=>x.id!==curC));curC='';ls('htl_cp_cur','');$('#cpCName').value='';$('#cpCAge').value='';drawClients()};
@@ -2757,7 +2774,7 @@ $('#cpCopyE').onclick=e=>copy($('#cpEOut').value,e.currentTarget);
 const CP_PIV=[['Bored / gone quiet','he has gone quiet or sounds bored'],['Wants more intense','he wants it harder, more intense'],['Wants it softer','he wants it softer and slower'],['About to finish too soon','he is close to finishing too early'],['Wants to hang up','he is about to end the call'],['Stalling on paying','he is hesitating to pay or tribute'],['Distracted','he sounds distracted'],['Asking for something new','he is asking for something new'],['Wants to stay longer','he wants to keep going longer'],['Near the end','the call is near its end and she wants him back next time']];
 let pvMood='',busyC=false;
 $('#cpMood').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;pvMood=pvMood===b.dataset.m?'':b.dataset.m;chips()};
-function tab(t){cp.dataset.tab=t;document.querySelectorAll('#cpTabs [data-tab-go]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tabGo===t));cp.scrollTop=0;warn('')}
+function tab(t){if(t==='sto'){if(!st.his||st.hisAuto){st.his=st.notes;st.hisAuto=true;sv()}$('#cpStHis').value=st.his||'';try{drawSw()}catch(e){}}cp.dataset.tab=t;document.querySelectorAll('#cpTabs [data-tab-go]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tabGo===t));cp.scrollTop=0;warn('')}
 $('#cpTabs').onclick=e=>{const b=e.target.closest('[data-tab-go]');if(b)tab(b.dataset.tabGo)};
 $('#cpPivGo').onclick=async()=>{if(busyC)return;const b=$('#cpPivGo'),h=$('#cpPHeard'),said=$('#cpSaid').value.trim(),mdl=ls('htl_cp_model')||'';
   if(!pvMood&&!said){h.textContent='Tap what\'s happening, or type what he just said.';h.classList.remove('hide');return}
@@ -2778,7 +2795,7 @@ Give her the next 3 to 6 lines to say out loud, as her, straight to him, that pi
   catch(e){h.textContent=e?.code==='no_credit'?'That account is out of credit. Pick another model on the Build tab.':'She couldn\'t answer that time: '+(e?.message||'no answer')+'. Try again.';h.classList.remove('hide')}
   finally{busyC=false;b.textContent='Give me more lines'}};
 $('#cpCopyP').onclick=e=>copy($('#cpPOut').value,e.currentTarget);
-$('#cpClear').onclick=()=>{curC='';ls('htl_cp_cur','');$('#cpCName').value='';$('#cpCAge').value='';drawClients();st={notes:'',sess:[],len:0,vibe:[],int:''};sv();notes.value='';pvMood='';$('#cpSaid').value='';$('#cpFind').value='';chips();ls('htl_cp_last',null);$('#cpNext').value='';$('#cpLast').value='';['#cpOut','#cpCopy','#cpHeard','#cpScript','#cpCopyS','#cpWHeard','#cpPOut','#cpCopyP','#cpPHeard','#cpCOut','#cpCopyC','#cpCHeard','#cpEOut','#cpCopyE','#cpEHeard','#cpStView','#cpStBtns','#cpStMore','#cpFHeard'].forEach(s=>$(s).classList.add('hide'));$('#cpMake').textContent='Make the prompt';$('#cpWrite').textContent='Write the script';warn('');notes.focus()};
+$('#cpClear').onclick=()=>{curC='';ls('htl_cp_cur','');$('#cpCName').value='';$('#cpCAge').value='';drawClients();st={notes:'',sess:[],len:0,vibe:[],int:'',his:''};sv();notes.value='';$('#cpStHis').value='';cuckWho='';pvMood='';$('#cpSaid').value='';$('#cpFind').value='';chips();ls('htl_cp_last',null);$('#cpNext').value='';$('#cpLast').value='';['#cpOut','#cpCopy','#cpHeard','#cpScript','#cpCopyS','#cpWHeard','#cpPOut','#cpCopyP','#cpPHeard','#cpCOut','#cpCopyC','#cpCHeard','#cpEOut','#cpCopyE','#cpEHeard','#cpStView','#cpStBtns','#cpStMore','#cpFHeard'].forEach(s=>$(s).classList.add('hide'));$('#cpMake').textContent='Make the prompt';$('#cpWrite').textContent='Write the script';warn('');notes.focus()};
 let pushed=false;
 function open(){fixSet();tab('build');notes.value=st.notes;chips();drawHow();drawPil();drawSt();drawClients();runTimer();{const c=(ls('htl_cp_clients')||[]).find(x=>x.id===curC);$('#cpCName').value=c?c.name:'';$('#cpCAge').value=c&&c.age?c.age:''}modelList();drawHist();cp.classList.remove('hide');document.body.classList.add('cpon');try{history.pushState({cp:1},'');pushed=true}catch(e){}setTimeout(()=>notes.focus(),60)}
 function close(fromPop){clearInterval(tick);cp.classList.add('hide');document.body.classList.remove('cpon');try{fmHide()}catch(e){}if(pushed&&!fromPop){pushed=false;try{history.back()}catch(e){}}pushed=false}
